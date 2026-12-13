@@ -198,7 +198,92 @@ percent: [],
 pct_a: [],
 
 /* ─── 百份數和小數互化 ─── */
-pct_b: [],
+pct_b: [
+/* ── Cat A：整數 百份數→小數 ── */
+{id:'pb_a01',cat:'A',text:'25% 化成小數是？',opts:['0.025','0.25','2.5','25'],ans:1,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：25 ÷ 100 = <strong class="correct-hl">0.25</strong>'},
+{id:'pb_a02',cat:'A',text:'50% 化成小數是？',opts:['0.05','5','0.5','50'],ans:2,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：50 ÷ 100 = <strong class="correct-hl">0.5</strong>'},
+{id:'pb_a03',cat:'A',text:'10% 化成小數是？',opts:['1','0.01','10','0.1'],ans:3,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：10 ÷ 100 = <strong class="correct-hl">0.1</strong>'},
+{id:'pb_a04',cat:'A',text:'75% 化成小數是？',opts:['0.075','7.5','75','0.75'],ans:3,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：75 ÷ 100 = <strong class="correct-hl">0.75</strong>'},
+{id:'pb_a05',cat:'A',text:'5% 化成小數是？',opts:['0.5','0.005','0.05','5'],ans:2,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：5 ÷ 100 = <strong class="correct-hl">0.05</strong>'},
+{id:'pb_a06',cat:'A',text:'1% 化成小數是？',opts:['0.001','0.1','0.01','1'],ans:2,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：1 ÷ 100 = <strong class="correct-hl">0.01</strong>'},
+{id:'pb_a07',cat:'A',text:'30% 化成小數是？',opts:['3','0.3','0.03','300'],ans:1,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：30 ÷ 100 = <strong class="correct-hl">0.3</strong>'},
+{id:'pb_a08',cat:'A',text:'60% 化成小數是？',opts:['0.06','6','60','0.6'],ans:3,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：60 ÷ 100 = <strong class="correct-hl">0.6</strong>'},
+{id:'pb_a09',cat:'A',text:'80% 化成小數是？',opts:['0.08','0.008','0.8','80'],ans:2,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：80 ÷ 100 = <strong class="correct-hl">0.8</strong>'},
+{id:'pb_a10',cat:'A',text:'100% 化成小數是？',opts:['0.01','0.1','10','1'],ans:3,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：100 ÷ 100 = <strong class="correct-hl">1</strong>'},
+{id:'pb_a11',cat:'A',text:'150% 化成小數是？',opts:['0.15','0.5','1.5','15'],ans:2,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：150 ÷ 100 = <strong class="correct-hl">1.5</strong>'},
+{id:'pb_a12',cat:'A',text:'200% 化成小數是？',opts:['2','0.2','20','0.02'],ans:0,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：200 ÷ 100 = <strong class="correct-hl">2</strong>'},
+{id:'pb_a13',cat:'A',text:'400% 化成小數是？',opts:['0.4','40','4','400'],ans:2,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：400 ÷ 100 = <strong class="correct-hl">4</strong>'},
+{id:'pb_a14',cat:'A',text:'8% 化成小數是？',opts:['0.008','0.8','8','0.08'],ans:3,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：8 ÷ 100 = <strong class="correct-hl">0.08</strong>'},
+{id:'pb_a15',cat:'A',text:'12% 化成小數是？',opts:['0.012','1.2','12','0.12'],ans:3,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：12 ÷ 100 = <strong class="correct-hl">0.12</strong>'},
+{id:'pb_a16',cat:'A',text:'45% 化成小數是？',opts:['4.5','0.045','0.45','45'],ans:2,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：45 ÷ 100 = <strong class="correct-hl">0.45</strong>'},
+{id:'pb_a17',cat:'A',text:'90% 化成小數是？',opts:['0.9','9','0.09','900'],ans:0,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：90 ÷ 100 = <strong class="correct-hl">0.9</strong>'},
+{id:'pb_a18',cat:'A',text:'125% 化成小數是？',opts:['0.125','12.5','1.25','125'],ans:2,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：125 ÷ 100 = <strong class="correct-hl">1.25</strong>'},
+{id:'pb_a19',cat:'A',text:'35% 化成小數是？',opts:['3.5','35','0.035','0.35'],ans:3,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：35 ÷ 100 = <strong class="correct-hl">0.35</strong>'},
+{id:'pb_a20',cat:'A',text:'350% 化成小數是？',opts:['0.35','35','3.5','350'],ans:2,expl:'步驟①：百份數化小數，小數點向左移兩位並刪去 %；步驟②：350 ÷ 100 = <strong class="correct-hl">3.5</strong>'},
+/* ── Cat B：整數 小數→百份數 ── */
+{id:'pb_b01',cat:'B',text:'0.5 化成百份數是？',opts:['5%','0.5%','500%','50%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.5 × 100% = <strong class="correct-hl">50%</strong>'},
+{id:'pb_b02',cat:'B',text:'0.25 化成百份數是？',opts:['25%','2.5%','0.25%','250%'],ans:0,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.25 × 100% = <strong class="correct-hl">25%</strong>'},
+{id:'pb_b03',cat:'B',text:'0.1 化成百份數是？',opts:['0.1%','1%','100%','10%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.1 × 100% = <strong class="correct-hl">10%</strong>'},
+{id:'pb_b04',cat:'B',text:'0.75 化成百份數是？',opts:['7.5%','750%','75%','0.75%'],ans:2,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.75 × 100% = <strong class="correct-hl">75%</strong>'},
+{id:'pb_b05',cat:'B',text:'0.05 化成百份數是？',opts:['50%','0.05%','5%','0.5%'],ans:2,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.05 × 100% = <strong class="correct-hl">5%</strong>'},
+{id:'pb_b06',cat:'B',text:'0.01 化成百份數是？',opts:['0.01%','10%','0.1%','1%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.01 × 100% = <strong class="correct-hl">1%</strong>'},
+{id:'pb_b07',cat:'B',text:'0.3 化成百份數是？',opts:['3%','300%','30%','0.3%'],ans:2,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.3 × 100% = <strong class="correct-hl">30%</strong>'},
+{id:'pb_b08',cat:'B',text:'0.6 化成百份數是？',opts:['60%','6%','600%','0.6%'],ans:0,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.6 × 100% = <strong class="correct-hl">60%</strong>'},
+{id:'pb_b09',cat:'B',text:'0.8 化成百份數是？',opts:['8%','800%','0.8%','80%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.8 × 100% = <strong class="correct-hl">80%</strong>'},
+{id:'pb_b10',cat:'B',text:'1 化成百份數是？',opts:['10%','1%','1000%','100%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：1 × 100% = <strong class="correct-hl">100%</strong>'},
+{id:'pb_b11',cat:'B',text:'1.5 化成百份數是？',opts:['1.5%','15%','1500%','150%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：1.5 × 100% = <strong class="correct-hl">150%</strong>'},
+{id:'pb_b12',cat:'B',text:'2 化成百份數是？',opts:['20%','200%','2%','0.2%'],ans:1,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：2 × 100% = <strong class="correct-hl">200%</strong>'},
+{id:'pb_b13',cat:'B',text:'4 化成百份數是？',opts:['4%','0.4%','400%','40%'],ans:2,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：4 × 100% = <strong class="correct-hl">400%</strong>'},
+{id:'pb_b14',cat:'B',text:'0.08 化成百份數是？',opts:['0.8%','80%','0.08%','8%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.08 × 100% = <strong class="correct-hl">8%</strong>'},
+{id:'pb_b15',cat:'B',text:'0.12 化成百份數是？',opts:['12%','1.2%','120%','0.12%'],ans:0,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.12 × 100% = <strong class="correct-hl">12%</strong>'},
+{id:'pb_b16',cat:'B',text:'0.45 化成百份數是？',opts:['4.5%','0.045%','450%','45%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.45 × 100% = <strong class="correct-hl">45%</strong>'},
+{id:'pb_b17',cat:'B',text:'0.9 化成百份數是？',opts:['0.9%','9%','90%','900%'],ans:2,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.9 × 100% = <strong class="correct-hl">90%</strong>'},
+{id:'pb_b18',cat:'B',text:'1.25 化成百份數是？',opts:['125%','1.25%','12.5%','1250%'],ans:0,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：1.25 × 100% = <strong class="correct-hl">125%</strong>'},
+{id:'pb_b19',cat:'B',text:'0.35 化成百份數是？',opts:['3.5%','0.35%','350%','35%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.35 × 100% = <strong class="correct-hl">35%</strong>'},
+{id:'pb_b20',cat:'B',text:'3.5 化成百份數是？',opts:['35%','350%','3.5%','0.35%'],ans:1,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：3.5 × 100% = <strong class="correct-hl">350%</strong>'},
+/* ── Cat C：分數 百份數→小數 ── */
+{id:'pb_c01',cat:'C',text:'6<sup>3</sup>/<sub>10</sub>% 化成小數是？',opts:['0.63','0.063','6.3','0.0063'],ans:1,expl:'步驟①：先化分數：6<sup>3</sup>/<sub>10</sub>% = 6.3%；步驟②：6.3 ÷ 100 = <strong class="correct-hl">0.063</strong>'},
+{id:'pb_c02',cat:'C',text:'2<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['0.25','0.0025','2.5','0.025'],ans:3,expl:'步驟①：先化分數：2<sup>1</sup>/<sub>2</sub>% = 2.5%；步驟②：2.5 ÷ 100 = <strong class="correct-hl">0.025</strong>'},
+{id:'pb_c03',cat:'C',text:'7<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['0.075','0.75','7.5','0.0075'],ans:0,expl:'步驟①：先化分數：7<sup>1</sup>/<sub>2</sub>% = 7.5%；步驟②：7.5 ÷ 100 = <strong class="correct-hl">0.075</strong>'},
+{id:'pb_c04',cat:'C',text:'12<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['1.25','0.0125','0.125','12.5'],ans:2,expl:'步驟①：先化分數：12<sup>1</sup>/<sub>2</sub>% = 12.5%；步驟②：12.5 ÷ 100 = <strong class="correct-hl">0.125</strong>'},
+{id:'pb_c05',cat:'C',text:'37<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['3.75','0.375','0.0375','37.5'],ans:1,expl:'步驟①：先化分數：37<sup>1</sup>/<sub>2</sub>% = 37.5%；步驟②：37.5 ÷ 100 = <strong class="correct-hl">0.375</strong>'},
+{id:'pb_c06',cat:'C',text:'62<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['0.0625','6.25','62.5','0.625'],ans:3,expl:'步驟①：先化分數：62<sup>1</sup>/<sub>2</sub>% = 62.5%；步驟②：62.5 ÷ 100 = <strong class="correct-hl">0.625</strong>'},
+{id:'pb_c07',cat:'C',text:'87<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['0.875','8.75','87.5','0.0875'],ans:0,expl:'步驟①：先化分數：87<sup>1</sup>/<sub>2</sub>% = 87.5%；步驟②：87.5 ÷ 100 = <strong class="correct-hl">0.875</strong>'},
+{id:'pb_c08',cat:'C',text:'8<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['0.0085','0.85','8.5','0.085'],ans:3,expl:'步驟①：先化分數：8<sup>1</sup>/<sub>2</sub>% = 8.5%；步驟②：8.5 ÷ 100 = <strong class="correct-hl">0.085</strong>'},
+{id:'pb_c09',cat:'C',text:'5<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['0.55','5.5','0.055','0.0055'],ans:2,expl:'步驟①：先化分數：5<sup>1</sup>/<sub>2</sub>% = 5.5%；步驟②：5.5 ÷ 100 = <strong class="correct-hl">0.055</strong>'},
+{id:'pb_c10',cat:'C',text:'9<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['0.0095','0.095','0.95','9.5'],ans:1,expl:'步驟①：先化分數：9<sup>1</sup>/<sub>2</sub>% = 9.5%；步驟②：9.5 ÷ 100 = <strong class="correct-hl">0.095</strong>'},
+{id:'pb_c11',cat:'C',text:'11<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['1.15','0.0115','11.5','0.115'],ans:3,expl:'步驟①：先化分數：11<sup>1</sup>/<sub>2</sub>% = 11.5%；步驟②：11.5 ÷ 100 = <strong class="correct-hl">0.115</strong>'},
+{id:'pb_c12',cat:'C',text:'16<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['0.165','1.65','16.5','0.0165'],ans:0,expl:'步驟①：先化分數：16<sup>1</sup>/<sub>2</sub>% = 16.5%；步驟②：16.5 ÷ 100 = <strong class="correct-hl">0.165</strong>'},
+{id:'pb_c13',cat:'C',text:'24<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['2.45','0.0245','24.5','0.245'],ans:3,expl:'步驟①：先化分數：24<sup>1</sup>/<sub>2</sub>% = 24.5%；步驟②：24.5 ÷ 100 = <strong class="correct-hl">0.245</strong>'},
+{id:'pb_c14',cat:'C',text:'112<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['0.1125','11.25','1.125','112.5'],ans:2,expl:'步驟①：先化分數：112<sup>1</sup>/<sub>2</sub>% = 112.5%；步驟②：112.5 ÷ 100 = <strong class="correct-hl">1.125</strong>'},
+{id:'pb_c15',cat:'C',text:'4<sup>2</sup>/<sub>5</sub>% 化成小數是？',opts:['0.44','4.4','0.0044','0.044'],ans:3,expl:'步驟①：先化分數：4<sup>2</sup>/<sub>5</sub>% = 4.4%；步驟②：4.4 ÷ 100 = <strong class="correct-hl">0.044</strong>'},
+{id:'pb_c16',cat:'C',text:'8<sup>2</sup>/<sub>5</sub>% 化成小數是？',opts:['0.084','0.84','8.4','0.0084'],ans:0,expl:'步驟①：先化分數：8<sup>2</sup>/<sub>5</sub>% = 8.4%；步驟②：8.4 ÷ 100 = <strong class="correct-hl">0.084</strong>'},
+{id:'pb_c17',cat:'C',text:'1<sup>1</sup>/<sub>5</sub>% 化成小數是？',opts:['0.12','0.0012','1.2','0.012'],ans:3,expl:'步驟①：先化分數：1<sup>1</sup>/<sub>5</sub>% = 1.2%；步驟②：1.2 ÷ 100 = <strong class="correct-hl">0.012</strong>'},
+{id:'pb_c18',cat:'C',text:'3<sup>1</sup>/<sub>2</sub>% 化成小數是？',opts:['0.35','0.0035','0.035','3.5'],ans:2,expl:'步驟①：先化分數：3<sup>1</sup>/<sub>2</sub>% = 3.5%；步驟②：3.5 ÷ 100 = <strong class="correct-hl">0.035</strong>'},
+{id:'pb_c19',cat:'C',text:'33<sup>1</sup>/<sub>3</sub>% 化成小數是？（取近似值至小數後三位）',opts:['3.33','0.0333','33.3','0.333'],ans:3,expl:'步驟①：先化分數：33<sup>1</sup>/<sub>3</sub>% = 33.33...%（循環）；步驟②：33.33... ÷ 100 ≈ <strong class="correct-hl">0.333</strong>'},
+{id:'pb_c20',cat:'C',text:'66<sup>2</sup>/<sub>3</sub>% 化成小數是？（取近似值至小數後三位）',opts:['6.67','0.0667','66.7','0.667'],ans:3,expl:'步驟①：先化分數：66<sup>2</sup>/<sub>3</sub>% = 66.67...%（循環）；步驟②：66.67... ÷ 100 ≈ <strong class="correct-hl">0.667</strong>'},
+/* ── Cat D：分數 小數→百份數 ── */
+{id:'pb_d01',cat:'D',text:'0.063 化成百份數是？',opts:['63%','6.3%','0.63%','0.063%'],ans:1,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.063 × 100% = <strong class="correct-hl">6.3%</strong>'},
+{id:'pb_d02',cat:'D',text:'0.025 化成百份數是？',opts:['2.5%','25%','0.025%','0.25%'],ans:0,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.025 × 100% = <strong class="correct-hl">2.5%</strong>'},
+{id:'pb_d03',cat:'D',text:'0.075 化成百份數是？',opts:['75%','0.75%','7.5%','0.075%'],ans:2,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.075 × 100% = <strong class="correct-hl">7.5%</strong>'},
+{id:'pb_d04',cat:'D',text:'0.125 化成百份數是？',opts:['1.25%','125%','0.125%','12.5%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.125 × 100% = <strong class="correct-hl">12.5%</strong>'},
+{id:'pb_d05',cat:'D',text:'0.375 化成百份數是？',opts:['37.5%','375%','3.75%','0.375%'],ans:0,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.375 × 100% = <strong class="correct-hl">37.5%</strong>'},
+{id:'pb_d06',cat:'D',text:'0.625 化成百份數是？',opts:['0.625%','625%','6.25%','62.5%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.625 × 100% = <strong class="correct-hl">62.5%</strong>'},
+{id:'pb_d07',cat:'D',text:'0.875 化成百份數是？',opts:['8.75%','87.5%','875%','0.875%'],ans:1,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.875 × 100% = <strong class="correct-hl">87.5%</strong>'},
+{id:'pb_d08',cat:'D',text:'0.085 化成百份數是？',opts:['85%','0.85%','0.085%','8.5%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.085 × 100% = <strong class="correct-hl">8.5%</strong>'},
+{id:'pb_d09',cat:'D',text:'0.055 化成百份數是？',opts:['0.55%','5.5%','55%','0.055%'],ans:1,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.055 × 100% = <strong class="correct-hl">5.5%</strong>'},
+{id:'pb_d10',cat:'D',text:'0.095 化成百份數是？',opts:['9.5%','95%','0.95%','0.095%'],ans:0,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.095 × 100% = <strong class="correct-hl">9.5%</strong>'},
+{id:'pb_d11',cat:'D',text:'0.115 化成百份數是？',opts:['1.15%','0.115%','115%','11.5%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.115 × 100% = <strong class="correct-hl">11.5%</strong>'},
+{id:'pb_d12',cat:'D',text:'0.165 化成百份數是？',opts:['165%','16.5%','1.65%','0.165%'],ans:1,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.165 × 100% = <strong class="correct-hl">16.5%</strong>'},
+{id:'pb_d13',cat:'D',text:'0.245 化成百份數是？',opts:['2.45%','245%','0.245%','24.5%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.245 × 100% = <strong class="correct-hl">24.5%</strong>'},
+{id:'pb_d14',cat:'D',text:'1.125 化成百份數是？',opts:['11.25%','1.125%','112.5%','1125%'],ans:2,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：1.125 × 100% = <strong class="correct-hl">112.5%</strong>'},
+{id:'pb_d15',cat:'D',text:'0.044 化成百份數是？',opts:['44%','0.44%','4.4%','0.044%'],ans:2,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.044 × 100% = <strong class="correct-hl">4.4%</strong>'},
+{id:'pb_d16',cat:'D',text:'0.084 化成百份數是？',opts:['0.84%','84%','8.4%','0.084%'],ans:2,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.084 × 100% = <strong class="correct-hl">8.4%</strong>'},
+{id:'pb_d17',cat:'D',text:'0.012 化成百份數是？',opts:['12%','1.2%','0.12%','120%'],ans:1,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.012 × 100% = <strong class="correct-hl">1.2%</strong>'},
+{id:'pb_d18',cat:'D',text:'0.035 化成百份數是？',opts:['35%','3.5%','0.35%','350%'],ans:1,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.035 × 100% = <strong class="correct-hl">3.5%</strong>'},
+{id:'pb_d19',cat:'D',text:'0.333 化成百份數是？（取近似值）',opts:['3.33%','0.333%','333%','33.3%'],ans:3,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.333 × 100% ≈ <strong class="correct-hl">33.3%</strong>'},
+{id:'pb_d20',cat:'D',text:'0.667 化成百份數是？（取近似值）',opts:['667%','6.67%','66.7%','0.667%'],ans:2,expl:'步驟①：小數化百份數，小數點向右移兩位並加上 %；步驟②：0.667 × 100% ≈ <strong class="correct-hl">66.7%</strong>'},
+],
 
 /* ─── 比較百份數、分數、小數 ─── */
 pct_c: [],
@@ -1829,13 +1914,32 @@ function launchModule(key){
   }
 
   let pool = [];
+  let adaptiveData = null;
   if(key === 'mental'){
     pool = buildMentalQuiz();
   } else if(key === 'tsa'){
     pool = shuffle([...QB.tsa, ...QB.custom.filter(q=>q.mod==='tsa')]).slice(0, 10);
   } else {
     const raw = [...(QB[key]||[]), ...QB.custom.filter(q=>q.mod===key)];
-    pool = shuffle(raw).slice(0, 10);
+    // Adaptive mode: QB has cat fields → pick 1 from each cat + 1 extra
+    if(raw.length > 0 && raw[0].cat){
+      const cats = [...new Set(raw.map(q=>q.cat))];
+      const bycat = {};
+      cats.forEach(c => { bycat[c] = shuffle(raw.filter(q=>q.cat===c)); });
+      const usedIds = new Set();
+      const picked = [];
+      cats.forEach(c => {
+        if(bycat[c].length){ picked.push(bycat[c][0]); usedIds.add(bycat[c][0].id); }
+      });
+      // 1 extra from random cat
+      const extraCat = cats[Math.floor(Math.random()*cats.length)];
+      const extraPool = bycat[extraCat].filter(q=>!usedIds.has(q.id));
+      if(extraPool.length){ picked.push(extraPool[0]); usedIds.add(extraPool[0].id); }
+      pool = shuffle(picked);
+      adaptiveData = { raw, bycat, cats, usedIds };
+    } else {
+      pool = shuffle(raw).slice(0, 10);
+    }
   }
 
   if(!pool.length){
@@ -1848,7 +1952,8 @@ function launchModule(key){
     mod: key, questions: pool, idx: 0,
     sessionXP: 0, sessionCoins: 0, sessionCorrect: 0,
     combo: 0, timerMode: initTimer, timerInterval: null, timerLeft: 0,
-    answered: false, startTs: Date.now()
+    answered: false, startTs: Date.now(),
+    _adaptive: adaptiveData
   };
 
   document.getElementById('quiz-mod-name').textContent = MOD_NAMES[key] || key;
@@ -2008,6 +2113,19 @@ function checkAnswer(idx){
     msg.textContent  = '答錯了！看看解題吧 👇';
     earn.textContent = '';
     if(gs.sfx) playBeep(220,0.15,'sawtooth');
+
+    // Adaptive: insert 2 remedial questions of same cat (once per cat per session)
+    if(qs._adaptive && q.cat){
+      if(!qs._remedialDone) qs._remedialDone = new Set();
+      if(!qs._remedialDone.has(q.cat)){
+        qs._remedialDone.add(q.cat);
+        const ad = qs._adaptive;
+        const remedials = (ad.bycat[q.cat]||[])
+          .filter(r => !ad.usedIds.has(r.id))
+          .slice(0,2);
+        remedials.forEach(r => { qs.questions.push(r); ad.usedIds.add(r.id); });
+      }
+    }
 
     // Add to wrong list
     if(!gs.wrongQ.find(w=>w.id===q.id)){
