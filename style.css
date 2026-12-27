@@ -531,6 +531,13 @@ html, body {
   border: 1px solid rgba(255,80,80,0.3);
   border-radius: 14px; padding: 14px;
 }
+.wrong-card-del {
+  display: block; margin: 10px 0 0 auto;
+  background: rgba(255,80,80,0.12); border: 1px solid rgba(255,80,80,0.4);
+  color: #ff8a8a; border-radius: 8px;
+  padding: 5px 12px; font-size: 0.78rem; cursor: pointer;
+}
+.wrong-card-del:hover { background: rgba(255,80,80,0.25); }
 .wrong-card-q { font-size: 0.9rem; color: var(--pearl); margin-bottom: 8px; line-height: 1.5; }
 .wrong-card-a { font-size: 0.82rem; color: var(--gold); }
 .wrong-card-expl { font-size: 0.8rem; color: var(--text-dim); margin-top: 6px; }

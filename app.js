@@ -2406,18 +2406,34 @@ function showReport(){
    ════════════════════════════════════════════════ */
 function showWrongList(){
   const body = document.getElementById('wrong-body');
+  document.getElementById('wrong-clear-btn').style.visibility = gs.wrongQ.length ? 'visible' : 'hidden';
   if(!gs.wrongQ.length){
     body.innerHTML = '<div class="wrong-empty">🐠 暫無錯題！繼續加油！</div>';
   } else {
-    body.innerHTML = gs.wrongQ.map(w=>`
+    body.innerHTML = gs.wrongQ.map((w,i)=>`
       <div class="wrong-card">
         <div class="wrong-card-q">${MOD_ICONS[w.mod]||''} ${renderFrac(w.q)}</div>
         <div class="wrong-card-a">✅ 正確答案：${renderFrac(w.ans)}</div>
         <div class="wrong-card-expl">${renderFrac(w.expl||'')}</div>
+        <button class="wrong-card-del" onclick="removeWrong(${i})">✕ 移除此題</button>
       </div>
     `).join('');
   }
   showScreen('screen-wrong');
+}
+
+function removeWrong(i){
+  gs.wrongQ.splice(i, 1);
+  saveState();
+  showWrongList();
+}
+
+function clearAllWrong(){
+  if(!gs.wrongQ.length) return;
+  if(!confirm(`確定清除全部 ${gs.wrongQ.length} 道錯題？`)) return;
+  gs.wrongQ = [];
+  saveState();
+  showWrongList();
 }
 
 /* ════════════════════════════════════════════════
