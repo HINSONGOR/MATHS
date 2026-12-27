@@ -110,12 +110,16 @@ function mkNum(topic, html, ans, expl, extra){
 function mkMcq(topic, html, opts, correct, expl, extra){
   return Object.assign({type:'mcq', topic, html, opts, correct, ans:opts[correct], expl, sub:''}, extra||{});
 }
+/* 出 n 條唔重複嘅題（同一輪入面算式唔可以一樣）。
+   細路做過嘅題（isOld，見「出題去重」）盡量唔再出：同一個位連續試 40 次都係做過嘅，先至接受，
+   咁就算題庫差唔多出晒都唔會卡死。 */
 function collect(n, gen){
-  const out=[], seen=new Set(); let guard=0;
-  while(out.length<n && guard++<600){
+  const out=[], seen=new Set(); let guard=0, miss=0;
+  while(out.length<n && guard++<1500){
     const q = gen(out.length);
     if(!q || seen.has(q.html)) continue;
-    seen.add(q.html); out.push(q);
+    if(miss<40 && isOld(q)){ miss++; continue; }
+    miss=0; seen.add(q.html); out.push(q);
   }
   return out;
 }
@@ -191,12 +195,17 @@ function buildL1(){
 
 /* ═══ 第 2 關：基本乘法熱身 ═══ */
 function pairKey(a,b){ return Math.min(a,b)+'x'+Math.max(a,b); }
+/* 九因歌抽題：太簡單嘅唔出——有 2 嘅乘法（2×7…），或者兩個數都係 5 或以下（2×2、3×3、4×5…）；
+   除非細路之前答錯過（weak 有紀錄）就要操返。常錯嘅組合權重大幅提高。 */
+const EASY_MAX = 5;
 function weightedPairs(n, weak){
   const all=[];
-  for(let x=2;x<=9;x++) for(let y=x;y<=9;y++){
+  for(let x=2;x<=9;x++) for(let y=x;y<=9;y++){      // x ≤ y
     const key=x+'x'+y;
-    const w=(y>=6?1:0.35)+4*Math.min(5,(weak&&weak[key])||0);
-    all.push({x,y,key,w});
+    const wk=Math.max(0, Math.min(5, +((weak&&weak[key])||0) || 0));
+    const easy = x===2 || y<=EASY_MAX;
+    if(easy && wk===0) continue;
+    all.push({x,y,key,w:(easy?0:1)+4*wk});
   }
   const out=[];
   for(let i=0;i<n;i++){
@@ -249,7 +258,14 @@ function buildL2(){
   const mk=[gen2x1,gen2x1,gen3x1,gen3x1,gen2x2,gen2x2];
   const seen=new Set(out.map(q=>q.html));
   mk.forEach(f=>{
-    for(let t=0;t<50;t++){ const q=f(); if(!seen.has(q.html)){ seen.add(q.html); out.push(q); break; } }
+    /* 未做過嘅題先用；試 80 次都係做過嘅，就用第一條唔重複嘅 */
+    let chosen=null;
+    for(let t=0;t<80;t++){
+      const q=f(); if(seen.has(q.html)) continue;
+      if(!isOld(q)){ chosen=q; break; }
+      if(!chosen) chosen=q;
+    }
+    if(chosen){ seen.add(chosen.html); out.push(chosen); }
   });
   return shuffle(out);
 }
@@ -653,19 +669,22 @@ function buildL10(){
 
 /* ───────── 4. 出題入口 ───────── */
 function makeQuestion(t){
-  let q;
-  switch(t){
-    case 1: q=genL1(); break;
-    case 2: q=gen2one(); break;
-    case 3: q=genL3(); break;
-    case 4: q=genL4(); break;
-    case 5: q=genL5(); break;
-    case 6: q=genL6(); break;
-    case 7: q=genL7(); break;
-    case 8: q=genL8(); break;
-    case 9: q=genL9(); break;
-    default: q=genL10();
-  }
+  const gen=()=>{
+    switch(t){
+      case 1: return genL1();
+      case 2: return gen2one();
+      case 3: return genL3();
+      case 4: return genL4();
+      case 5: return genL5();
+      case 6: return genL6();
+      case 7: return genL7();
+      case 8: return genL8();
+      case 9: return genL9();
+      default: return genL10();
+    }
+  };
+  let q=gen();
+  for(let i=0;i<40 && isOld(q);i++) q=gen();   // 做過嘅題盡量唔再出（大混戰用）
   q.tag=LEVELS[t].name;
   return q;
 }
@@ -721,6 +740,49 @@ function load(){
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
 let data = load();
 
+/* ───────── 出題去重：記住細路做過邊啲題，盡量出未做過嘅 ─────────
+   每個題型（第 1–10 關嘅題型，大混戰共用）各記最近 SEEN_CAP 條做過嘅題，只存短 hash；
+   放喺獨立嘅 localStorage key，壞咗或者滿咗都唔會影響金幣同進度。
+   九因歌（sub2==='times'）本身就要重複操練，唔計入。 */
+const SEEN_KEY='hinson_space_seen_v1', SEEN_CAP=1000;
+function hashStr(s){
+  let h=0x811c9dc5;
+  for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+  return (h>>>0).toString(36);
+}
+const qKey = q => hashStr(q.topic+'|'+q.html+'|'+(q.sub||''));   // 第 10 關要靠 sub 分 1 位／2 位小數
+function loadSeen(){
+  const d={};
+  try{
+    const o=JSON.parse(localStorage.getItem(SEEN_KEY)||'null');
+    if(o && typeof o==='object' && !Array.isArray(o)){
+      for(let t=1;t<=10;t++){
+        if(Array.isArray(o[t])) d[t]=o[t].filter(x=>typeof x==='string' && x.length>0 && x.length<=10).slice(-SEEN_CAP);
+      }
+    }
+  }catch(e){}
+  return d;
+}
+function saveSeen(){ try{ localStorage.setItem(SEEN_KEY, JSON.stringify(seenData)); }catch(e){} }
+let seenData = loadSeen();
+const seenCache = {};
+function seenSet(t){
+  const arr=seenData[t];
+  let c=seenCache[t];
+  if(!c || c.arr!==arr) c=seenCache[t]={arr, set:new Set(arr||[])};
+  return c.set;
+}
+function isOld(q){ return !!q && q.sub2!=='times' && seenSet(q.topic).has(qKey(q)); }
+function rememberQ(q){
+  if(!q || q.sub2==='times' || !(q.topic>=1 && q.topic<=10)) return;
+  const t=q.topic, k=qKey(q);
+  const arr = seenData[t] || (seenData[t]=[]);
+  const set = seenSet(t);
+  if(set.has(k)){ const i=arr.lastIndexOf(k); if(i>=0) arr.splice(i,1); }
+  arr.push(k); set.add(k);
+  while(arr.length>SEEN_CAP) set.delete(arr.shift());
+}
+
 /* 對外金幣接口（獎品扭蛋機用）：金幣只來自太空數學特訓，扣錢一定要經 spendCoins */
 function getCoins(){ return Math.max(0, Math.floor(data.coins) || 0); }
 function spendCoins(n){
@@ -730,8 +792,8 @@ function spendCoins(n){
   save();
   return true;
 }
-/* 「清除所有資料」用：太空數學特訓進度同金幣一齊清 */
-function resetAll(){ data = defaults(); save(); refreshCard(); }
+/* 「清除所有資料」用：太空數學特訓進度、金幣同「做過嘅題」記憶一齊清 */
+function resetAll(){ data = defaults(); save(); seenData = {}; saveSeen(); refreshCard(); }
 
 /* ───────── 6. 遊戲狀態 ───────── */
 const state = {
@@ -1059,6 +1121,7 @@ function finish(ok, userVal){
   }
   if(q.sub2==='times'){ state.timesTotal++; if(ok) state.timesOk++; }
   state.log.push({q, ok, user:userVal, dt});
+  rememberQ(q); saveSeen();      // 做過嘅題（啱同錯都記），之後盡量唔再出
   save();
   sfx(ok);
 
@@ -1244,7 +1307,8 @@ const SG = {
   open, refreshCard, LEVELS, BADGES,
   buildLevel, makeQuestion, normInput, toHtml,
   getCoins, spendCoins, reset:resetAll, COIN_PER_CORRECT,
-  _data:()=>data, _state:()=>state
+  _data:()=>data, _state:()=>state,
+  _seen:()=>seenData, _remember:rememberQ, _saveSeen:saveSeen, _key:qKey, SEEN_CAP   // 測試用
 };
 root.SG = SG;
 if(typeof document!=='undefined') refreshCard();
