@@ -2296,6 +2296,11 @@ function switchPTab(tab){
   document.getElementById('ptab-qbank-btn').classList.toggle('active', tab==='qbank');
   document.getElementById('parent-body').classList.toggle('hidden', tab!=='report');
   document.getElementById('parent-qb-body').classList.toggle('hidden', tab!=='qbank');
+  // 錯題記錄（mistakes.js）；if＝舊版網頁未更新完都唔會出錯
+  const mkBtn=document.getElementById('ptab-mistake-btn'), mkBody=document.getElementById('parent-mistake-body');
+  if(mkBtn)  mkBtn.classList.toggle('active', tab==='mistake');
+  if(mkBody) mkBody.classList.toggle('hidden', tab!=='mistake');
+  if(tab==='mistake' && window.MISTAKES) MISTAKES.renderParent();
   if(tab==='report') renderParentReport();
   if(tab==='qbank')  renderCQB();
 }

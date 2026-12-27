@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="arcade.css?v=1">
 <link rel="stylesheet" href="space.css?v=8">
 <link rel="stylesheet" href="gacha.css?v=1">
+<link rel="stylesheet" href="mistakes.css?v=1">
 <script>
   (function(){
     let _lrh=null;
@@ -501,8 +502,10 @@
   <div class="ptabs-bar">
     <button class="ptab active" id="ptab-report-btn" onclick="switchPTab('report')">📊 學習報告</button>
     <button class="ptab" id="ptab-qbank-btn" onclick="switchPTab('qbank')">📚 題目管理</button>
+    <button class="ptab" id="ptab-mistake-btn" onclick="switchPTab('mistake')">📝 錯題記錄</button>
   </div>
   <div class="parent-body" id="parent-body"></div>
+  <div class="parent-mistake-body hidden" id="parent-mistake-body"></div>
   <div class="parent-qb-body hidden" id="parent-qb-body">
     <div class="cqb-section">
       <div class="cqb-header">
@@ -951,9 +954,10 @@ window.addEventListener('error', function(e){
   if(el){ el.style.color='red'; el.style.fontSize='0.75rem'; el.textContent='錯誤 行'+e.lineno+'：'+e.message+' ['+( e.filename||'').split('/').pop()+']'; }
 }, true);
 </script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script src="arcade.js?v=1"></script>
-<script src="space.js?v=10"></script>
+<script src="mistakes.js?v=1"></script>
+<script src="space.js?v=11"></script>
 <script src="gacha.js?v=1"></script>
 <script>
 (function(){

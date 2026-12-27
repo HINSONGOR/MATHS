@@ -1276,7 +1276,10 @@ function spendCoins(n){
   return true;
 }
 /* 「清除所有資料」用：太空數學特訓進度、金幣同「做過嘅題」記憶一齊清 */
-function resetAll(){ data = defaults(); save(); seenData = {}; saveSeen(); refreshCard(); }
+function resetAll(){
+  data = defaults(); save(); seenData = {}; saveSeen(); refreshCard();
+  try{ if(root.MISTAKES) root.MISTAKES.reset(); }catch(e){}          // 錯題記錄（mistakes.js）一齊清
+}
 
 /* ───────── 5b. 輸入格作答（第 12–20 關）：解析同判斷 ─────────
    e＝{mode:'dec'|'frac', dec, whole, num, den, pct, focus}
@@ -1769,7 +1772,7 @@ function submitEnt(){
   const q=cur(), e=state.ent;
   const j=judgeEnt(q,e);
   if(j.res==='empty'){ shakeAbox(); return; }
-  if(j.res==='hint'){ e.hints=(e.hints||0)+1; showHint(j.msg); return; }
+  if(j.res==='hint'){ e.hints=(e.hints||0)+1; (e.hintMsgs=e.hintMsgs||[]).push(j.msg); showHint(j.msg); return; }
   finish(j.res==='ok', {mode:e.mode, dec:e.dec, whole:e.whole, num:e.num, den:e.den, pct:e.pct});
 }
 
@@ -1830,6 +1833,7 @@ function finish(ok, userVal){
   state.log.push({q, ok, user:userVal, dt, hints:(state.ent && state.ent.hints)||0});
   rememberQ(q); saveSeen();      // 做過嘅題（啱同錯都記），之後盡量唔再出
   save();
+  try{ if(root.MISTAKES) root.MISTAKES.record(q, ok, userVal, {secs:dt, hints:state.ent && state.ent.hintMsgs}); }catch(e){}   // 家長專區「錯題記錄」：只係記低，唔影響遊戲
   sfx(ok);
 
   setPos(state.correct);
