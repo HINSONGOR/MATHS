@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="style.css?v=1">
 <link rel="stylesheet" href="arcade.css?v=1">
 <link rel="stylesheet" href="space.css?v=1">
+<link rel="stylesheet" href="gacha.css?v=1">
 <script>
   (function(){
     let _lrh=null;
@@ -213,6 +214,12 @@
       <div class="mc-name">深海探索報告</div>
       <div class="mc-xp">查看進度</div>
       <div class="mc-bar"><div class="mc-bar-fill" style="width:100%"></div></div>
+    </button>
+    <button class="mod-card mc-gacha" onclick="GACHA.open()">
+      <div class="mc-icon">🎰</div>
+      <div class="mc-name">獎品扭蛋機</div>
+      <div class="mc-xp" id="gacha-card-cost">300 🪙 / 次</div>
+      <div class="mc-bar"><div class="mc-bar-fill" style="width:100%;background:#FFD54F"></div></div>
     </button>
   </div>
 
@@ -944,9 +951,10 @@ window.addEventListener('error', function(e){
   if(el){ el.style.color='red'; el.style.fontSize='0.75rem'; el.textContent='錯誤 行'+e.lineno+'：'+e.message+' ['+( e.filename||'').split('/').pop()+']'; }
 }, true);
 </script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 <script src="arcade.js?v=1"></script>
-<script src="space.js?v=1"></script>
+<script src="space.js?v=2"></script>
+<script src="gacha.js?v=1"></script>
 <script>
 (function(){
   var el=document.getElementById('load-msg');

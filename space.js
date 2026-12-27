@@ -706,6 +706,18 @@ function load(){
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
 let data = load();
 
+/* 對外金幣接口（獎品扭蛋機用）：金幣只來自太空數學特訓，扣錢一定要經 spendCoins */
+function getCoins(){ return Math.max(0, Math.floor(data.coins) || 0); }
+function spendCoins(n){
+  n = Math.floor(Number(n));
+  if(!isFinite(n) || n<0 || getCoins()<n) return false;
+  data.coins -= n;
+  save();
+  return true;
+}
+/* 「清除所有資料」用：太空數學特訓進度同金幣一齊清 */
+function resetAll(){ data = defaults(); save(); refreshCard(); }
+
 /* ───────── 6. 遊戲狀態 ───────── */
 const state = {
   screen:'none', level:0, qs:[], idx:0, answered:false, input:'',
@@ -1216,6 +1228,7 @@ function onKey(e){
 const SG = {
   open, refreshCard, LEVELS, BADGES,
   buildLevel, makeQuestion, normInput, toHtml,
+  getCoins, spendCoins, reset:resetAll,
   _data:()=>data
 };
 root.SG = SG;

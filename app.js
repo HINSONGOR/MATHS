@@ -2360,6 +2360,7 @@ function renderParentReport(){
       </div>
       <div class="report-mod-list">${rows}</div>
     </div>
+    ${(window.GACHA && typeof GACHA.parentCardHtml==='function') ? GACHA.parentCardHtml() : ''}
   `;
 }
 
@@ -2504,6 +2505,8 @@ function deleteCustomQ(i){
 function doResetData(){
   gs = { name:'', xp:0, coins:0, level:1, streak:0, lastLoginDate:'', dailyClaimed:false, sfx:true, pin:'1234', progress:{}, wrongQ:[] };
   QB.custom = [];
+  // 太空數學特訓（進度＋金幣）同獎品扭蛋機（獎品池／費用／記錄）一齊清
+  try{ if(window.SG && typeof SG.reset==='function') SG.reset(); if(window.GACHA && typeof GACHA.reset==='function') GACHA.reset(); }catch(e){}
   saveState();
   closeModal('modal-confirm-clear');
   closeModal('modal-settings');
