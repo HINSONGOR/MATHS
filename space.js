@@ -688,7 +688,12 @@ function buildLevel(id){
 
 /* ───────── 5. 儲存（localStorage 一律包 try/catch） ───────── */
 const KEY='hinson_space_math_v1';
-function defaults(){ return {coins:0, best:{}, landed:{}, badges:{}, weak:{}}; }
+/* 答啱一題固定 +4 金幣（冇連擊獎勵）；一關最高 40 分 = 40 金幣 */
+const COIN_PER_CORRECT = 4;
+const MAX_LEVEL_SCORE  = COIN_PER_CORRECT*10;
+/* coins＝而家可以用嘅金幣（扭蛋會扣）；earned＝歷史累積賺到嘅金幣（只加唔減，「小富翁」成就用）；
+   rate＝記錄分數時用緊嘅每題金幣數，用嚟認出舊版（每題 +10）存低嘅分數 */
+function defaults(){ return {coins:0, earned:0, best:{}, landed:{}, badges:{}, weak:{}, rate:COIN_PER_CORRECT}; }
 function load(){
   try{
     const s=localStorage.getItem(KEY);
@@ -697,6 +702,16 @@ function load(){
       if(o && typeof o==='object'){
         ['best','landed','badges','weak'].forEach(k=>{ if(o[k] && typeof o[k]==='object') d[k]=o[k]; });
         if(typeof o.coins==='number' && isFinite(o.coins)) d.coins=o.coins;
+        /* 舊資料冇 earned：當作以前賺到嘅金幣都係累積 */
+        d.earned = (typeof o.earned==='number' && isFinite(o.earned)) ? Math.max(o.earned,d.coins) : d.coins;
+        /* 舊版每題 +10（連擊再 +5），最高分可以去到 140；唔換算嘅話新版最多得 40 分，永遠打唔破舊紀錄 */
+        if(o.rate!==COIN_PER_CORRECT){
+          Object.keys(d.best).forEach(k=>{
+            const b=d.best[k];
+            if(b && typeof b.score==='number' && isFinite(b.score))
+              b.score=Math.min(MAX_LEVEL_SCORE, Math.max(0, Math.round(b.score*COIN_PER_CORRECT/10)));
+          });
+        }
       }
       return d;
     }
@@ -1026,12 +1041,12 @@ function finish(ok, userVal){
   const q=cur();
   state.answered=true;
   const dt=qElapsed(); pauseQTimer(); state.timeDone+=dt;
-  let gain=0, bonus=0;
+  let gain=0;
   if(ok){
     state.combo++; state.correct++;
     state.bestCombo=Math.max(state.bestCombo,state.combo);
-    gain=10; if(state.combo>=3) bonus=5;
-    state.score+=gain+bonus; data.coins+=gain+bonus;
+    gain=COIN_PER_CORRECT;
+    state.score+=gain; data.coins+=gain; data.earned+=gain;
     unlock('first');
     if(state.combo>=5) unlock('combo5');
   } else {
@@ -1063,13 +1078,13 @@ function finish(ok, userVal){
     });
   }
   updateHeader();
-  renderFeedback(q, ok, userVal, dt, gain, bonus);
+  renderFeedback(q, ok, userVal, dt, gain);
 }
 
 function userShown(q, v){ return q.type==='mcq' ? toHtml(q.opts[v]) : `${v}${q.unit||''}`; }
 function ansShown(q){ return q.type==='mcq' ? toHtml(q.ans) : `${q.ans}${q.unit||''}`; }
 
-function renderFeedback(q, ok, userVal, dt, gain, bonus){
+function renderFeedback(q, ok, userVal, dt, gain){
   const last=state.idx>=state.qs.length-1;
   const secs=dt.toFixed(1);
   const praise=['好叻！','正確！','好嘢！','繼續保持！'];
@@ -1079,7 +1094,7 @@ function renderFeedback(q, ok, userVal, dt, gain, bonus){
     if(q.fast) msg = dt<=6 ? '⚡ 又快又準，好叻！' : '答啱咗！下次再快啲就更厲害！';
     else msg = pick(praise);
     head=`<div class="sg-fb-head"><span class="sg-fb-ico">✅</span><b>答啱咗！</b><span class="sg-fb-time">⏱ 用咗 ${secs} 秒</span></div>`;
-    body=`<div class="sg-fb-reward">+${gain} 🪙${bonus?` <em>連擊獎勵 +${bonus} 🪙</em>`:''}</div>`+
+    body=`<div class="sg-fb-reward">+${gain} 🪙</div>`+
          (state.combo>=3?`<div class="sg-fb-combo">🔥 ${state.combo} 連擊！</div>`:'')+
          `<div class="sg-fb-msg">${msg}</div>`;
   } else {
@@ -1119,7 +1134,7 @@ function finishLevel(){
   data.best[state.level]=nb;
   if(perfect) unlock('perfect');
   if(state.level===2 && state.timesTotal>=3 && state.timesOk===state.timesTotal) unlock('table');
-  if(data.coins>=500) unlock('rich');
+  if(data.earned>=500) unlock('rich');   // 累積賺到 500（用咗去扭蛋都計）
   if(Object.keys(data.landed).length>=11) unlock('explorer');
   save(); refreshCard();
   try{ if(typeof logSession==='function') logSession('太空數學：'+L.name,'🚀',10,n,state.startTs); }catch(e){}
@@ -1228,8 +1243,8 @@ function onKey(e){
 const SG = {
   open, refreshCard, LEVELS, BADGES,
   buildLevel, makeQuestion, normInput, toHtml,
-  getCoins, spendCoins, reset:resetAll,
-  _data:()=>data
+  getCoins, spendCoins, reset:resetAll, COIN_PER_CORRECT,
+  _data:()=>data, _state:()=>state
 };
 root.SG = SG;
 if(typeof document!=='undefined') refreshCard();
