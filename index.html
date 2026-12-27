@@ -10,6 +10,7 @@
 <title>HINSON 數學深海王國</title>
 <link rel="stylesheet" href="style.css?v=1">
 <link rel="stylesheet" href="arcade.css?v=1">
+<link rel="stylesheet" href="space.css?v=1">
 <script>
   (function(){
     let _lrh=null;
@@ -104,6 +105,12 @@
   </div>
 
   <div class="modules-grid">
+    <button class="mod-card mc-space" onclick="SG.open()">
+      <div class="mc-icon">🚀</div>
+      <div class="mc-name">太空數學特訓</div>
+      <div class="mc-xp">11 關 · 每關 10 題</div>
+      <div class="mc-bar"><div class="mc-bar-fill" id="pb-space"></div></div>
+    </button>
     <button class="mod-card mc-teal" onclick="launchModule('fraction')">
       <div class="mc-icon">🍕</div>
       <div class="mc-name">分數珊瑚礁</div>
@@ -939,6 +946,7 @@ window.addEventListener('error', function(e){
 </script>
 <script src="app.js?v=1"></script>
 <script src="arcade.js?v=1"></script>
+<script src="space.js?v=1"></script>
 <script>
 (function(){
   var el=document.getElementById('load-msg');

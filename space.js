@@ -1,0 +1,1224 @@
+/* ════════════════════════════════════════════════
+   HINSON 數學深海王國 — 太空數學特訓 (Space Math)
+   11 關 × 10 題；所有運算用整數／有理數，避免浮點誤差
+   ════════════════════════════════════════════════ */
+(function(root){
+'use strict';
+
+/* ───────── 1. 小工具 ───────── */
+const rnd  = (a,b)=> a + Math.floor(Math.random()*(b-a+1));
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=a%b; a=b; b=t; } return a; }
+function lcm(a,b){ return a/gcd(a,b)*b; }
+const pow10 = k => Math.pow(10,k);
+
+/* 小數：以「整數 n ÷ 10^s」表示 */
+function fmtFixed(n,s){
+  const neg = n<0; let t = String(Math.abs(n));
+  if(s>0){
+    while(t.length<=s) t = '0'+t;
+    t = t.slice(0,t.length-s)+'.'+t.slice(t.length-s);
+  }
+  return (neg?'-':'')+t;
+}
+function trimDec(t){ return t.indexOf('.')<0 ? t : t.replace(/0+$/,'').replace(/\.$/,''); }
+function fmtDec(n,s){ return trimDec(fmtFixed(n,s)); }
+function shiftStr(n,s,k){ return k>=s ? String(n*pow10(k-s)) : fmtDec(n,s-k); }
+function roundHalfUp(n,s){ if(s===0) return n; const p=pow10(s); return Math.floor((n+p/2)/p); }
+
+/* 玩家輸入 → 標準寫法（4.50 = 4.5、.5 = 0.5）；唔合法就回傳 null */
+function normInput(str){
+  if(typeof str!=='string') return null;
+  str = str.trim();
+  if(str==='' || str==='.' || !/^\d*\.?\d*$/.test(str)) return null;
+  const parts = str.split('.');
+  let i = parts[0].replace(/^0+(?=\d)/,''); if(i==='') i='0';
+  const f = (parts[1]||'').replace(/0+$/,'');
+  return f ? i+'.'+f : i;
+}
+
+/* 有理數（分數運算同「先乘除後加減」用） */
+function R(n,d){
+  if(d===undefined) d=1;
+  if(d<0){ n=-n; d=-d; }
+  const g = gcd(n,d)||1;
+  return {n:n/g, d:d/g};
+}
+const radd=(a,b)=>R(a.n*b.d+b.n*a.d, a.d*b.d);
+const rsub=(a,b)=>R(a.n*b.d-b.n*a.d, a.d*b.d);
+const rmul=(a,b)=>R(a.n*b.n, a.d*b.d);
+const rdiv=(a,b)=>R(a.n*b.d, a.d*b.n);
+function ratToDec(r){
+  let d=r.d, c2=0, c5=0;
+  while(d%2===0){ d/=2; c2++; }
+  while(d%5===0){ d/=5; c5++; }
+  if(d!==1) return null;
+  const s = Math.max(c2,c5);
+  return fmtDec(r.n*(pow10(s)/r.d), s);
+}
+const mkTok = (n,s)=>({n, s, str:fmtDec(n,s), r:R(n,pow10(s))});
+const ratTok = r=>({r, str:ratToDec(r)});
+
+/* 分數標記：<sup>分子</sup>/<sub>分母</sub>，畫面上轉成上下分數 */
+const F = (n,d)=>`<sup>${n}</sup>/<sub>${d}</sub>`;
+function toHtml(html){
+  return html.replace(/<sup>([^<]+)<\/sup>\/<sub>([^<]+)<\/sub>/g,
+    '<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
+}
+function showFrac(n,d){
+  const g = gcd(n,d)||1; n/=g; d/=g;
+  if(d===1) return String(n);
+  if(n>d){ const w=Math.floor(n/d); return `${w}${F(n-w*d,d)}`; }
+  return F(n,d);
+}
+
+/* ───────── 2. 關卡資料 ───────── */
+const LEVELS = [null,
+  {id:1,  name:'基本加減熱身', icon:'➕', desc:'進位・借位・湊整十', planet:'月球'},
+  {id:2,  name:'基本乘法熱身', icon:'✖️', desc:'九因歌・拆數乘法',   planet:'火星'},
+  {id:3,  name:'個位數快估',   icon:'🔍', desc:'先睇個位，捉粗心錯', planet:'金星'},
+  {id:4,  name:'小數乘法',     icon:'🧮', desc:'先估算，再數小數位', planet:'木星'},
+  {id:5,  name:'小數除法',     icon:'➗', desc:'除數變整數，乘返驗算', planet:'土星'},
+  {id:6,  name:'先乘除後加減', icon:'🧩', desc:'運算次序同括號',     planet:'天王星'},
+  {id:7,  name:'估算・小數點', icon:'🎯', desc:'估一估，小數點喺邊',  planet:'海王星'},
+  {id:8,  name:'分數加減乘除', icon:'🍕', desc:'通分・約分・倒數',   planet:'水星'},
+  {id:9,  name:'單位換算',     icon:'🧪', desc:'mL・cm³・L・m³',     planet:'冥王星'},
+  {id:10, name:'取近似值',     icon:'📏', desc:'計到下一位，夠 5 進 1', planet:'彩虹星'},
+  {id:11, name:'大混戰',       icon:'🌌', desc:'所有題型隨機出',     planet:'神秘星'}
+];
+
+const BADGES = [
+  {id:'first',   icon:'🌟', name:'第一次答啱',     desc:'答啱第一條題目'},
+  {id:'combo5',  icon:'🔥', name:'連續答對 5 題',  desc:'連續答啱 5 題'},
+  {id:'perfect', icon:'🏆', name:'一關全對',       desc:'一關 10 題全部答啱，火箭成功登陸'},
+  {id:'table',   icon:'✖️', name:'九因歌全對',     desc:'基本乘法熱身入面，所有九因歌題目全部答啱'},
+  {id:'rich',    icon:'💰', name:'小富翁',         desc:'累積 500 金幣'},
+  {id:'explorer',icon:'🪐', name:'太空探險家',     desc:'11 個關卡都成功登陸'}
+];
+
+/* ───────── 3. 題目結構 ─────────
+   type 'num'：數字鍵盤作答，html 內 {A} 係答案格，ans 係標準小數寫法
+   type 'mcq'：4 選 1，opts 係選項 html，correct 係正確選項位置        */
+function mkNum(topic, html, ans, expl, extra){
+  return Object.assign({type:'num', topic, html, ans, expl, unit:'', sub:''}, extra||{});
+}
+function mkMcq(topic, html, opts, correct, expl, extra){
+  return Object.assign({type:'mcq', topic, html, opts, correct, ans:opts[correct], expl, sub:''}, extra||{});
+}
+function collect(n, gen){
+  const out=[], seen=new Set(); let guard=0;
+  while(out.length<n && guard++<600){
+    const q = gen(out.length);
+    if(!q || seen.has(q.html)) continue;
+    seen.add(q.html); out.push(q);
+  }
+  return out;
+}
+
+/* ═══ 第 1 關：基本加減熱身 ═══ */
+function partsOf(n){
+  const s=String(n), out=[];
+  for(let i=0;i<s.length;i++){ const d=+s[i]; if(d) out.push(d*pow10(s.length-1-i)); }
+  return out;
+}
+function chain(start, parts, op){
+  let cur=start; const segs=[];
+  for(const p of parts){
+    const nx = op==='+' ? cur+p : cur-p;
+    segs.push(`${cur} ${op==='+'?'+':'−'} ${p} = ${nx}`);
+    cur = nx;
+  }
+  return segs.join('，');
+}
+function mkAdd(a,b){
+  const ans=a+b, a0=a%10, b0=b%10;
+  const how = (a0+b0===10)
+    ? `<b>湊整十</b>：${a0} + ${b0} = 10，${b-b0} + ${a-a0} + 10 = ${ans}`
+    : `<b>拆數</b>：${chain(a, partsOf(b), '+')}`;
+  return mkNum(1, `${a} + ${b} = {A}`, String(ans), how, {fast:true, meta:{a,b}});
+}
+function mkSub(a,b){
+  const ans=a-b;
+  const expl = `<b>拆數</b>：${chain(a, partsOf(b), '−')}<br><b>驗算提示</b>：「答案 + 減數」應該等於被減數。${ans} + ${b} = ${a}`;
+  return mkNum(1, `${a} − ${b} = {A}`, String(ans), expl, {
+    fast:true, meta:{a,b},
+    userNote:(u)=>{
+      if(!/^\d+$/.test(u)) return '';
+      const x=+u;
+      return `用你嘅答案驗算：${x} + ${b} = ${x+b}，唔等於 ${a}，所以答案有錯。`;
+    }
+  });
+}
+function genL1(kind){
+  kind = kind || pick(['add10','add2','add3','sub2','sub3','sub3']);
+  for(let t=0;t<800;t++){
+    let a,b;
+    if(kind==='add10'){
+      a=rnd(11,89); if(a%10===0) continue;
+      b=rnd(1,8)*10+(10-a%10);
+      return mkAdd(a,b);
+    }
+    if(kind==='add2'){
+      a=rnd(12,89); b=rnd(12,89);
+      if((a%10)+(b%10)<11) continue;
+      return mkAdd(a,b);
+    }
+    if(kind==='add3'){
+      a=rnd(101,899); b=pick([rnd(12,99), rnd(101,499)]);
+      if(a+b>999 || a%10===0 || b%10===0) continue;
+      if((a%10)+(b%10)<10) continue;
+      return mkAdd(a,b);
+    }
+    if(kind==='sub2'){
+      a=rnd(31,99); b=rnd(12,a-5);
+      if(b%10===0 || a%10>=b%10) continue;
+      return mkSub(a,b);
+    }
+    a=rnd(201,999); b=pick([rnd(12,99), rnd(101,a-20)]);
+    if(b%10===0 || a%10>=b%10 || a-b<5) continue;
+    return mkSub(a,b);
+  }
+}
+function buildL1(){
+  const kinds=['add10','add2','add2','add3','add3','sub2','sub2','sub3','sub3','sub3'];
+  return shuffle(collect(10, i=>genL1(kinds[i])));
+}
+
+/* ═══ 第 2 關：基本乘法熱身 ═══ */
+function pairKey(a,b){ return Math.min(a,b)+'x'+Math.max(a,b); }
+function weightedPairs(n, weak){
+  const all=[];
+  for(let x=2;x<=9;x++) for(let y=x;y<=9;y++){
+    const key=x+'x'+y;
+    const w=(y>=6?1:0.35)+4*Math.min(5,(weak&&weak[key])||0);
+    all.push({x,y,key,w});
+  }
+  const out=[];
+  for(let i=0;i<n;i++){
+    const tot=all.reduce((s,p)=>s+p.w,0);
+    let r=Math.random()*tot, idx=0;
+    for(;idx<all.length-1;idx++){ r-=all[idx].w; if(r<=0) break; }
+    out.push(all.splice(idx,1)[0]);
+  }
+  return out;
+}
+function genTimes(x,y){
+  const [a,b] = Math.random()<0.5 ? [x,y] : [y,x];
+  const small=Math.min(a,b), big=Math.max(a,b), ans=a*b;
+  const how = big>=6
+    ? `<b>拆數</b>：${small} × ${big} = ${small} × 5 + ${small} × ${big-5} = ${small*5} + ${small*(big-5)} = ${ans}`
+    : `${small} × ${big} 即係 ${small} 個 ${big} 相加：${Array(small).fill(big).join(' + ')} = ${ans}`;
+  return mkNum(2, `${a} × ${b} = {A}`, String(ans), how, {sub2:'times', meta:{pair:pairKey(a,b)}});
+}
+function mulSplitFirst(a,b){
+  const parts=partsOf(a), prods=parts.map(p=>p*b);
+  return `${parts.map((p,i)=>`${p} × ${b} = ${prods[i]}`).join('，')}，${prods.join(' + ')} = ${a*b}`;
+}
+function mulSplitSecond(a,b){
+  const parts=partsOf(b), prods=parts.map(p=>a*p);
+  return `${parts.map((p,i)=>`${a} × ${p} = ${prods[i]}`).join('，')}，${prods.join(' + ')} = ${a*b}`;
+}
+function gen2x1(){
+  let a; do{ a=rnd(12,99); }while(a%10===0);
+  const b=rnd(2,9);
+  return mkNum(2, `${a} × ${b} = {A}`, String(a*b), `<b>拆數</b>：${mulSplitFirst(a,b)}`, {sub2:'2x1'});
+}
+function gen3x1(){
+  let a; do{ a=rnd(101,399); }while(a%10===0);
+  const b=rnd(2,9);
+  return mkNum(2, `${a} × ${b} = {A}`, String(a*b), `<b>拆數</b>：${mulSplitFirst(a,b)}`, {sub2:'3x1'});
+}
+function gen2x2(){
+  let a,b; do{ a=rnd(12,49); }while(a%10===0); do{ b=rnd(11,29); }while(b%10===0);
+  return mkNum(2, `${a} × ${b} = {A}`, String(a*b), `<b>拆數</b>：${mulSplitSecond(a,b)}`, {sub2:'2x2'});
+}
+function gen2one(){
+  const r=Math.random();
+  if(r<0.3){ const p=weightedPairs(1, data.weak)[0]; return genTimes(p.x,p.y); }
+  if(r<0.55) return gen2x1();
+  if(r<0.8) return gen3x1();
+  return gen2x2();
+}
+function buildL2(){
+  const out = weightedPairs(4, data.weak).map(p=>genTimes(p.x,p.y));
+  const mk=[gen2x1,gen2x1,gen3x1,gen3x1,gen2x2,gen2x2];
+  const seen=new Set(out.map(q=>q.html));
+  mk.forEach(f=>{
+    for(let t=0;t<50;t++){ const q=f(); if(!seen.has(q.html)){ seen.add(q.html); out.push(q); break; } }
+  });
+  return shuffle(out);
+}
+
+/* ═══ 第 3 關：個位數快估（選擇題 0–9） ═══ */
+function digitOptions(correct, cands){
+  const ds=[];
+  for(const c of cands){
+    const d=((c%10)+10)%10;
+    if(d!==correct && ds.indexOf(d)<0) ds.push(d);
+    if(ds.length===3) break;
+  }
+  let guard=0;
+  while(ds.length<3 && guard++<100){ const d=rnd(0,9); if(d!==correct && ds.indexOf(d)<0) ds.push(d); }
+  return [correct].concat(ds).sort((x,y)=>x-y);
+}
+function genL3(kind){
+  kind = kind || pick(['add','sub','mul']);
+  for(let t=0;t<800;t++){
+    let a,b,c,expr,line,full,cands;
+    if(kind==='add'){
+      a = Math.random()<0.6 ? rnd(12,99) : rnd(101,899); b=rnd(12,99);
+      const a0=a%10,b0=b%10; if(a0===0 && b0===0) continue;
+      c=(a0+b0)%10; full=a+b; expr=`${a} + ${b}`;
+      line=`個位 ${a0} + ${b0} = ${a0+b0}${a0+b0>=10?'，只留個位':''} → <b>${c}</b>`;
+      cands=[Math.floor((a0+b0)/10), Math.abs(a0-b0), c+1, c-1, a0, b0];
+    } else if(kind==='sub'){
+      a = Math.random()<0.5 ? rnd(31,99) : rnd(101,999); b=rnd(12,Math.min(99,a-5));
+      const a0=a%10,b0=b%10;
+      if(Math.random()<0.55 && a0>=b0) continue;
+      c=(a0-b0+10)%10; full=a-b; expr=`${a} − ${b}`;
+      line = a0>=b0
+        ? `個位 ${a0} − ${b0} = ${c} → <b>${c}</b>`
+        : `個位 ${a0} 唔夠減 ${b0}，要向十位借 10：${a0+10} − ${b0} = ${c} → <b>${c}</b>`;
+      cands=[Math.abs(a0-b0), (a0-b0-1+10)%10, (a0+b0)%10, c+1, c-1];
+    } else {
+      const r=Math.random();
+      if(r<0.45){ a=rnd(12,99); b=rnd(2,9); }
+      else if(r<0.8){ a=rnd(12,49); b=rnd(11,29); }
+      else { a=rnd(101,299); b=rnd(2,9); }
+      const a0=a%10,b0=b%10; if(a0===0 || b0===0) continue;
+      c=(a0*b0)%10; full=a*b; expr=`${a} × ${b}`;
+      line=`個位 × 個位：${a0} × ${b0} = ${a0*b0}${a0*b0>=10?'，只留個位':''} → <b>${c}</b>`;
+      cands=[Math.floor(a0*b0/10), (a0+b0)%10, Math.abs(a0-b0), c+1, c-1];
+    }
+    const ds = digitOptions(c, cands);
+    const expl = `${line}<br>驗算：${expr} = ${full}，個位真係 ${c} ✓<br>小提示：計之前先睇個位，計完要核對個位，粗心錯就可以即刻捉到。`;
+    return mkMcq(3, `${expr} = ?`, ds.map(String), ds.indexOf(c), expl,
+      {sub:'只睇個位：答案嘅個位數字係幾多？'});
+  }
+}
+function buildL3(){
+  const kinds=shuffle(['add','add','add','sub','sub','sub','mul','mul','mul',pick(['add','sub','mul'])]);
+  return collect(10, i=>genL3(kinds[i]));
+}
+
+/* ═══ 第 4、7 關：小數乘法 / 估算・小數點 ═══ */
+function decMulInfo(A,B){
+  const rA=roundHalfUp(A.n,A.s), rB=roundHalfUp(B.n,B.s), est=rA*rB;
+  const pn=A.n*B.n, ps=A.s+B.s;
+  const actual=pn/pow10(ps);
+  return {
+    A, B, as:fmtDec(A.n,A.s), bs:fmtDec(B.n,B.s), rA, rB, est, pn, ps,
+    ans:fmtDec(pn,ps), fixed:fmtFixed(pn,ps),
+    close: est>0 && Math.abs(est-actual)/actual<=0.3
+  };
+}
+function genDecOperands(){
+  for(let t=0;t<1000;t++){
+    const r=Math.random(); let A,B;
+    if(r<0.5){
+      A={n:rnd(12,99), s:0}; B={n:rnd(11,99), s:1};
+      if(B.n%10===0) continue;
+      if(Math.random()<0.3){ const x=A; A=B; B=x; }
+    } else if(r<0.8){
+      A={n:rnd(12,99), s:1}; B={n:rnd(12,99), s:1};
+      if(A.n%10===0 || B.n%10===0) continue;
+    } else {
+      A={n:rnd(101,499), s:2}; B={n:rnd(2,9), s:0};
+      if(A.n%10===0) continue;
+      if(Math.random()<0.4){ const x=A; A=B; B=x; }
+    }
+    const m=decMulInfo(A,B);
+    if(m.close) return m;
+  }
+}
+const dpTxt=(x,s)=> s ? `${x} 有 ${s} 個小數位` : `${x} 係整數（冇小數位）`;
+function genL4(){
+  const m=genDecOperands();
+  const note = m.fixed!==m.ans ? `，即 ${m.ans}` : '';
+  const expl =
+    `<b>① 先估算</b>：${m.as} × ${m.bs} ≈ ${m.rA} × ${m.rB} = ${m.est}，答案大約係 ${m.est}。<br>`+
+    `<b>② 當成整數乘</b>：${m.A.n} × ${m.B.n} = ${m.pn}<br>`+
+    `<b>③ 數返小數位</b>：${dpTxt(m.as,m.A.s)}，${dpTxt(m.bs,m.B.s)}，一共 ${m.ps} 個小數位。${m.pn} 由右邊數 ${m.ps} 位點小數點 → ${m.fixed}${note}<br>`+
+    `<b>④ 對一對</b>：${m.ans} 同估算 ${m.est} 差唔多，小數點冇擺錯 ✓`;
+  return mkNum(4, `${m.as} × ${m.bs} = {A}`, m.ans, expl, {});
+}
+function genL7(){
+  const m=genDecOperands();
+  const i=pick([0,1,1,1,2,2,2,3]);
+  const opts=[0,1,2,3].map(j=>shiftStr(m.pn,m.ps,j-i));
+  const note = m.fixed!==m.ans ? `，即 ${m.ans}` : '';
+  const expl =
+    `<b>先估算</b>：${m.as} × ${m.bs} ≈ ${m.rA} × ${m.rB} = ${m.est}，答案應該接近 ${m.est}，所以揀 <b>${m.ans}</b>。其他選擇數字一樣，只係小數點位置唔同，同估算差好遠。<br>`+
+    `<b>再數小數位</b>：${m.A.n} × ${m.B.n} = ${m.pn}，${dpTxt(m.as,m.A.s)}，${dpTxt(m.bs,m.B.s)}，一共 ${m.ps} 個小數位 → ${m.fixed}${note}`;
+  return mkMcq(7, `${m.as} × ${m.bs} = ?`, opts, i, expl, {sub:'先估一估，答案大約幾大？揀啱小數點位置。'});
+}
+
+/* ═══ 第 5 關：小數除法 ═══ */
+function genL5(){
+  for(let t=0;t<1000;t++){
+    let D,Q;
+    if(Math.random()<0.75){
+      D=mkTok(pick([2,3,4,5,6,8,9,12,15,24,25,36]),1);
+      Q = Math.random()<0.5 ? mkTok(rnd(3,30),0) : mkTok(rnd(12,199),1);
+      if(Q.s===1 && Q.n%10===0) continue;
+    } else {
+      D=mkTok(pick([5,6,8,12,15,25,35,45]),2);
+      Q=mkTok(rnd(4,30),0);
+    }
+    const Nn=D.n*Q.n, Ns=D.s+Q.s;
+    const Nval=Nn/pow10(Ns);
+    if(Nval>90 || Nval<0.5) continue;
+    const N=fmtDec(Nn,Ns), Ds=D.str, Qs=Q.str;
+    const N2=shiftStr(Nn,Ns,D.s), D2=String(D.n);
+    const decN = N.indexOf('.')<0 ? 0 : N.length-N.indexOf('.')-1;
+    const pad = decN<D.s ? '（小數位唔夠，要補 0）' : '';
+    const expl =
+      `<b>① 除數變整數</b>：除數 ${Ds} 有 ${D.s} 個小數位，要將除數變成整數，被除數同除數要同時 × ${pow10(D.s)}（小數點向右移 ${D.s} 位）。<br>`+
+      `<b>② 兩邊移同樣位</b>：${N} → ${N2}${pad}，${Ds} → ${D2}，即係 ${N2} ÷ ${D2}<br>`+
+      `<b>③ 計除法</b>：${N2} ÷ ${D2} = ${Qs}<br>`+
+      `<b>④ 乘返轉頭驗算</b>：商 × 除數 應該等於被除數：${Qs} × ${Ds} = ${N} ✓`;
+    return mkNum(5, `${N} ÷ ${Ds} = {A}`, Qs, expl, {});
+  }
+}
+
+/* ═══ 第 6 關：先乘除後加減 ═══ */
+const KINDS6=['a+bxc','a-bxc','a+b/c','a-b/c','(a+b)xc','(a-b)xc','(a+b)/c','a+bxc-d'];
+const D1=(lo,hi)=>mkTok(rnd(Math.round(lo*10),Math.round(hi*10)),1);
+const I=(lo,hi)=>mkTok(rnd(lo,hi),0);
+function genL6(kind){
+  kind = kind || pick(KINDS6);
+  for(let t=0;t<1000;t++){
+    const dec=Math.random()<0.5;
+    let a,b,c,d,bc,q,s,res,html,steps,trap=null,trapExpr='',why='';
+    if(kind==='a+bxc'){
+      if(dec){ a=D1(1.2,9.9); b=D1(1.2,4.9); c=I(2,9); } else { a=I(3,40); b=I(2,9); c=I(2,9); }
+      bc=ratTok(rmul(b.r,c.r)); res=ratTok(radd(a.r,bc.r));
+      html=`${a.str} + ${b.str} × ${c.str}`;
+      steps=`先計乘法：${b.str} × ${c.str} = ${bc.str}<br>再計加法：${a.str} + ${bc.str} = ${res.str}`;
+      trap=rmul(radd(a.r,b.r),c.r); trapExpr=`(${a.str} + ${b.str}) × ${c.str}`; why='由左至右計';
+    } else if(kind==='a-bxc'){
+      if(dec){
+        b=D1(1.2,4.9); c=I(2,9); bc=ratTok(rmul(b.r,c.r));
+        a=mkTok(bc.r.n*10/bc.r.d+rnd(10,120),1);
+      } else {
+        b=I(2,9); c=I(2,9); bc=ratTok(rmul(b.r,c.r)); a=I(bc.r.n+2,bc.r.n+30);
+      }
+      res=ratTok(rsub(a.r,bc.r));
+      html=`${a.str} − ${b.str} × ${c.str}`;
+      steps=`先計乘法：${b.str} × ${c.str} = ${bc.str}<br>再計減法：${a.str} − ${bc.str} = ${res.str}`;
+      trap=rmul(rsub(a.r,b.r),c.r); trapExpr=`(${a.str} − ${b.str}) × ${c.str}`; why='由左至右計';
+    } else if(kind==='a+b/c' || kind==='a-b/c'){
+      if(dec){ c=mkTok(pick([2,3,4,5,6,8]),1); } else { c=I(2,9); }
+      q=I(2,12); b=ratTok(rmul(c.r,q.r));
+      if(kind==='a+b/c'){
+        a = dec ? D1(1.2,9.9) : I(3,40);
+        res=ratTok(radd(a.r,q.r));
+        html=`${a.str} + ${b.str} ÷ ${c.str}`;
+        steps=`先計除法：${b.str} ÷ ${c.str} = ${q.str}<br>再計加法：${a.str} + ${q.str} = ${res.str}`;
+        trap=rdiv(radd(a.r,b.r),c.r); trapExpr=`(${a.str} + ${b.str}) ÷ ${c.str}`; why='由左至右計';
+      } else {
+        a = dec ? mkTok(q.n*10+rnd(5,90),1) : I(q.n+2,q.n+25);
+        res=ratTok(rsub(a.r,q.r));
+        html=`${a.str} − ${b.str} ÷ ${c.str}`;
+        steps=`先計除法：${b.str} ÷ ${c.str} = ${q.str}<br>再計減法：${a.str} − ${q.str} = ${res.str}`;
+        trap=rdiv(rsub(a.r,b.r),c.r); trapExpr=`(${a.str} − ${b.str}) ÷ ${c.str}`; why='由左至右計';
+      }
+    } else if(kind==='(a+b)xc'){
+      if(dec){ a=D1(1.2,9.9); b=D1(1.2,9.9); c=I(2,9); } else { a=I(2,25); b=I(2,25); c=I(2,9); }
+      s=ratTok(radd(a.r,b.r)); res=ratTok(rmul(s.r,c.r));
+      html=`(${a.str} + ${b.str}) × ${c.str}`;
+      steps=`有括號，先計括號：${a.str} + ${b.str} = ${s.str}<br>再計乘法：${s.str} × ${c.str} = ${res.str}`;
+      trap=radd(a.r,rmul(b.r,c.r)); trapExpr=`${a.str} + ${b.str} × ${c.str}`; why='唔理括號';
+    } else if(kind==='(a-b)xc'){
+      if(dec){ b=D1(1.2,5); a=mkTok(b.n+rnd(5,80),1); c=I(2,9); }
+      else { b=I(2,20); a=I(b.n+2,b.n+25); c=I(2,9); }
+      s=ratTok(rsub(a.r,b.r)); res=ratTok(rmul(s.r,c.r));
+      html=`(${a.str} − ${b.str}) × ${c.str}`;
+      steps=`有括號，先計括號：${a.str} − ${b.str} = ${s.str}<br>再計乘法：${s.str} × ${c.str} = ${res.str}`;
+      trap=rsub(a.r,rmul(b.r,c.r)); trapExpr=`${a.str} − ${b.str} × ${c.str}`; why='唔理括號';
+    } else if(kind==='(a+b)/c'){
+      if(dec){
+        c=mkTok(pick([2,3,4,5,6,8]),1); q=I(2,12); s=ratTok(rmul(c.r,q.r));
+        const s10=s.r.n*10/s.r.d;
+        if(s10<24) continue;
+        a=mkTok(rnd(11,s10-11),1); b=ratTok(rsub(s.r,a.r));
+      } else {
+        c=I(2,9); q=I(2,12); s=ratTok(rmul(c.r,q.r));
+        a=I(1,s.r.n-1); b=ratTok(rsub(s.r,a.r));
+      }
+      res=q;
+      html=`(${a.str} + ${b.str}) ÷ ${c.str}`;
+      steps=`有括號，先計括號：${a.str} + ${b.str} = ${s.str}<br>再計除法：${s.str} ÷ ${c.str} = ${q.str}`;
+      trap=radd(a.r,rdiv(b.r,c.r)); trapExpr=`${a.str} + ${b.str} ÷ ${c.str}`; why='唔理括號';
+    } else {
+      a=I(5,30); b=I(2,9); c=I(2,9); d=I(2,20);
+      bc=ratTok(rmul(b.r,c.r));
+      const x=ratTok(radd(a.r,bc.r)); res=ratTok(rsub(x.r,d.r));
+      if(res.r.n<=0) continue;
+      html=`${a.str} + ${b.str} × ${c.str} − ${d.str}`;
+      steps=`先計乘法：${b.str} × ${c.str} = ${bc.str}<br>再由左至右計加減：${a.str} + ${bc.str} = ${x.str}，${x.str} − ${d.str} = ${res.str}`;
+      trap=rsub(rmul(radd(a.r,b.r),c.r),d.r); trapExpr=`(${a.str} + ${b.str}) × ${c.str} − ${d.str}`; why='由左至右計';
+    }
+    if(!res || res.str===null || res.r.n<=0) continue;
+    let trapLine='';
+    if(trap && trap.n>0){
+      const ts=ratToDec(trap);
+      if(ts!==null && ts!==res.str) trapLine=`<br>⚠️ 如果${why}，會變成 ${trapExpr} = ${ts}，呢個係錯嘅！`;
+    }
+    const expl = `${steps}${trapLine}<br>記住：先乘除，後加減；有括號先計括號，唔好由左至右一路計。`;
+    return mkNum(6, `${html} = {A}`, res.str, expl, {});
+  }
+}
+function buildL6(){
+  const kinds=shuffle(KINDS6.concat(['a+bxc','a+b/c']));
+  return collect(10, i=>genL6(kinds[i]));
+}
+
+/* ═══ 第 8 關：分數加減乘除（選擇題） ═══ */
+function fracOperand(allowMixed){
+  for(;;){
+    const d=pick([2,3,4,5,6,8,9,10,12]), n=rnd(1,d-1);
+    if(gcd(n,d)!==1) continue;
+    const w = (allowMixed && Math.random()<0.25) ? rnd(1,3) : 0;
+    return {w, n, d, num:w*d+n};
+  }
+}
+const opHtml = o => o.w ? `${o.w}${F(o.n,o.d)}` : F(o.n,o.d);
+const valKey = (n,d)=>{ const g=gcd(n,d)||1; return (n/g)+'/'+(d/g); };
+function genL8(op){
+  op = op || pick(['+','−','×','÷']);
+  for(let t=0;t<2000;t++){
+    let A=fracOperand(true), B=fracOperand(true);
+    const pA=A.num, qA=A.d, pB=B.num, qB=B.d;
+    let rn, rd, L=1;
+    if(op==='+' || op==='−'){
+      if(qA===qB && Math.random()<0.8) continue;
+      L=lcm(qA,qB); if(L>36) continue;
+      if(op==='−'){
+        const x=pA*qB, y=pB*qA;
+        if(x===y) continue;
+        if(x<y){ const T=A; A=B; B=T; }
+      }
+    } else if(A.num===B.num && A.d===B.d) continue;
+    const a1=A.num, a2=A.d, b1=B.num, b2=B.d;
+    if(op==='+'){ rn=a1*b2+b1*a2; rd=a2*b2; }
+    else if(op==='−'){ rn=a1*b2-b1*a2; rd=a2*b2; }
+    else if(op==='×'){ rn=a1*b1; rd=a2*b2; }
+    else { rn=a1*b2; rd=a2*b1; }
+    const g=gcd(rn,rd), sn=rn/g, sd=rd/g;
+    if(sn>72 || sd>36) continue;
+    const correct=showFrac(sn,sd), ck=valKey(sn,sd);
+
+    /* 常見錯法 */
+    let raw=[];
+    if(op==='+'){
+      raw=[[a1+b1,a2+b2],[a1+b1,L],[a1*b2+b1,a2*b2],[a1*b2+b1*a2+a2,a2*b2]];
+    } else if(op==='−'){
+      raw=[[a1-b1,a2-b2],[a1-b1,L],[a1*b2-b1,a2*b2],[a1*b2-b1*a2+a2,a2*b2]];
+    } else if(op==='×'){
+      raw=[[a1*b2,a2*b1],[a1*b2+b1*a2,a2*b2],[a1*b1,a2],[a1*b1,a2+b2]];
+    } else {
+      raw=[[a1*b1,a2*b2],[a2*b1,a1*b2],[a1*b2+1,a2*b1],[a1*b2,a2*b1+1]];
+    }
+    const used=new Set([ck]), ds=[];
+    const addCand=(n,d,maxN,maxD)=>{
+      if(!(n>0 && d>0) || n>maxN || d>maxD) return;
+      const k=valKey(n,d); if(used.has(k)) return;
+      used.add(k); ds.push(showFrac(n,d));
+    };
+    raw.forEach(r=>{ if(ds.length<3) addCand(r[0],r[1],500,250); });
+    [[sn+1,sd],[sn-1,sd],[sn,sd+1],[sn,sd-1],[sn+2,sd],[sn+sd,sd]].forEach(r=>{ if(ds.length<3) addCand(r[0],r[1],150,150); });
+    if(ds.length<3) continue;
+
+    const opts=shuffle([correct].concat(ds.slice(0,3)));
+    const lines=[];
+    const conv=[];
+    if(A.w) conv.push(`${opHtml(A)} = ${F(A.num,A.d)}`);
+    if(B.w) conv.push(`${opHtml(B)} = ${F(B.num,B.d)}`);
+    if(conv.length) lines.push(`先將帶分數化成假分數：${conv.join('，')}`);
+    const fin = (n,d)=> (gcd(n,d)>1 || n>=d) ? ` = ${showFrac(n,d)}` : '';
+    if(op==='+' || op==='−'){
+      const sym = op;
+      if(qA===qB){
+        lines.push(`分母相同，只需要分子${op==='+'?'相加':'相減'}：${F(a1,a2)} ${sym} ${F(b1,b2)} = ${F(rn/a2,a2)}${fin(rn/a2,a2)}`);
+        // 分母相同時 rn/a2 = a1±b1
+      } else {
+        const x=a1*L/a2, y=b1*L/b2, z=op==='+'?x+y:x-y;
+        const conv2=[];
+        if(a2!==L) conv2.push(`${F(a1,a2)} = ${F(x,L)}`);
+        if(b2!==L) conv2.push(`${F(b1,b2)} = ${F(y,L)}`);
+        lines.push(`分母唔同，要先通分（${a2} 同 ${b2} 嘅最小公倍數係 ${L}）：${conv2.join('，')}`);
+        lines.push(`${F(x,L)} ${sym} ${F(y,L)} = ${F(z,L)}${fin(z,L)}`);
+        lines.push(`唔可以分子${op==='+'?'加':'減'}分子、分母${op==='+'?'加':'減'}分母！`);
+      }
+    } else if(op==='×'){
+      lines.push(`分子乘分子，分母乘分母：${F(a1,a2)} × ${F(b1,b2)} = ${F(rn,rd)}${fin(rn,rd)}`);
+    } else {
+      lines.push(`除以一個分數，等於乘以佢嘅倒數（分子分母對調，要倒轉第二個分數）：`);
+      lines.push(`${F(a1,a2)} ÷ ${F(b1,b2)} = ${F(a1,a2)} × ${F(b2,b1)} = ${F(rn,rd)}${fin(rn,rd)}`);
+    }
+    lines.push(`答案：<b>${correct}</b>`);
+    return mkMcq(8, `${opHtml(A)} ${op} ${opHtml(B)} = ?`, opts, opts.indexOf(correct), lines.join('<br>'),
+      {sub:'答案要約到最簡；大過 1 就用帶分數表示。', fracOp:op});
+  }
+}
+function buildL8(){
+  const ops=shuffle(['+','+','−','−','×','×','×','÷','÷','÷']);
+  return collect(10, i=>genL8(ops[i]));
+}
+
+/* ═══ 第 9 關：單位換算 ═══ */
+const UNITS={ m3:{t:'m³',e:6}, L:{t:'L',e:3}, mL:{t:'mL',e:0}, cm3:{t:'cm³',e:0} };
+const bigNum = n => n>=100000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ') : String(n);
+function genL9(){
+  const r=Math.random(); let from,to;
+  if(r<0.78){ [from,to]=pick([['L','mL'],['mL','L'],['L','cm3'],['cm3','L'],['m3','L'],['L','m3']]); }
+  else if(r<0.88){ [from,to]=pick([['mL','cm3'],['cm3','mL']]); }
+  else { [from,to]=pick([['m3','cm3'],['cm3','m3'],['m3','mL'],['mL','m3']]); }
+  const ux=UNITS[from], uy=UNITS[to], k=ux.e-uy.e;
+  let n,s;
+  if(k===3){
+    const f=rnd(1,4);
+    if(f===1){ n=rnd(2,40); s=0; }
+    else if(f===2){ n=rnd(11,99); s=1; if(n%10===0) n++; }
+    else if(f===3){ n=rnd(1,9); s=1; }
+    else { n=rnd(5,99); s=2; if(n%10===0) n++; }
+  } else if(k===-3){
+    n=rnd(100,9999); s=0;
+  } else if(k===0){
+    n=rnd(20,990); s=0;
+  } else if(k===6){
+    n=rnd(1,99); s=3; if(n%10===0) n++;
+  } else {
+    n=rnd(1,99)*1000; s=0;
+  }
+  const src=fmtDec(n,s), ans=shiftStr(n,s,k);
+  const shifted = k>=s ? ans : (k>0 ? fmtFixed(n,s-k) : fmtFixed(n,s-k));
+  const moved = (k>=s) ? `${src} → ${ans}${k>s?`（後面補 ${k-s} 個 0）`:''}` : `${src} → ${shifted}${shifted!==ans?`，即 ${ans}`:''}`;
+  let how;
+  if(k===0){
+    how=`<b>${ux.t} → ${uy.t}</b>：1 mL = 1 cm³，所以數值唔變：${src} ${ux.t} = ${ans} ${uy.t}`;
+  } else if(k>0){
+    how=`<b>${ux.t} → ${uy.t}</b>：由大單位轉去細單位，× ${bigNum(pow10(k))}，小數點向右移 ${k} 個位：${moved}`;
+    if(k===6) how+=`<br>（${ux.t} → L → ${uy.t}，每一步 × 1000，兩步就移 6 個位）`;
+  } else {
+    how=`<b>${ux.t} → ${uy.t}</b>：由細單位轉去大單位，÷ ${bigNum(pow10(-k))}，小數點向左移 ${-k} 個位：${moved}`;
+    if(k===-6) how+=`<br>（${ux.t} → L → ${uy.t}，每一步 ÷ 1000，兩步就移 6 個位）`;
+  }
+  const expl=`${how}<br>記住：大 → 細 × 1000，細 → 大 ÷ 1000，小數點移 3 個位。<br>1 m³ = 1000 L，1 L = 1000 mL = 1000 cm³。`;
+  return mkNum(9, `${src} ${ux.t} = {A} ${uy.t}`, ans, expl, {unit:' '+uy.t, meta:{from,to}});
+}
+
+/* ═══ 第 10 關：取近似值 ═══ */
+function genL10(k){
+  k = k || pick([1,2]);
+  for(let t=0;t<2000;t++){
+    const f=Math.random(); let Nn,Ns;
+    if(f<0.6){ Nn=rnd(101,999); Ns=1; }
+    else if(f<0.85){ Nn=rnd(20,99); Ns=0; }
+    else { Nn=rnd(1001,4999); Ns=2; }
+    if(Ns>0 && Nn%10===0) continue;
+    const D=pick([3,6,7,7,9,9,11,12,13,14,17,19]);
+    const den=D*pow10(Ns);
+    if((Nn*pow10(k))%den===0) continue;
+    const digits=(m)=>{ const a=Nn*pow10(m); return (a-a%den)/den; };
+    const Qt=digits(k+1), nextD=Qt%10, base=(Qt-nextD)/10;
+    const rounded=base+(nextD>=5?1:0);
+    const Qshow=digits(k+2);
+    const exact=((Nn*pow10(k+2))%den===0);
+    const N=fmtDec(Nn,Ns);
+    const ansFixed=fmtFixed(rounded,k), ans=fmtDec(rounded,k);
+    const trunc=fmtFixed(base,k);
+    const kk = k===1?'1 位':'2 位';
+    const step3 = nextD>=5
+      ? `${nextD} ≥ 5，進 1：${trunc} → ${ansFixed}`
+      : `${nextD} &lt; 5，捨去，保持 ${trunc}`;
+    const expl =
+      `<b>① 計到下一個位</b>：${N} ÷ ${D} = ${fmtFixed(Qshow,k+2)}${exact?'':'…'}<br>`+
+      `<b>② 睇下一個位</b>：取至 ${kk}小數，要睇第 ${k+1} 位小數，係 <b>${nextD}</b>。<br>`+
+      `<b>③ 夠 5 進 1，唔夠 5 捨去</b>：${step3}<br>`+
+      `答案：<b>${ansFixed}</b>`;
+    return mkNum(10, `${N} ÷ ${D} ≈ {A}`, ans, expl, {sub:`（取至 ${kk}小數）`, meta:{k}});
+  }
+}
+function buildL10(){
+  const ks=shuffle([1,1,1,1,1,2,2,2,2,2]);
+  return collect(10, i=>genL10(ks[i]));
+}
+
+/* ───────── 4. 出題入口 ───────── */
+function makeQuestion(t){
+  let q;
+  switch(t){
+    case 1: q=genL1(); break;
+    case 2: q=gen2one(); break;
+    case 3: q=genL3(); break;
+    case 4: q=genL4(); break;
+    case 5: q=genL5(); break;
+    case 6: q=genL6(); break;
+    case 7: q=genL7(); break;
+    case 8: q=genL8(); break;
+    case 9: q=genL9(); break;
+    default: q=genL10();
+  }
+  q.tag=LEVELS[t].name;
+  return q;
+}
+function buildLevel(id){
+  let qs;
+  if(id===1) qs=buildL1();
+  else if(id===2) qs=buildL2();
+  else if(id===3) qs=buildL3();
+  else if(id===4) qs=collect(10, ()=>genL4());
+  else if(id===5) qs=collect(10, ()=>genL5());
+  else if(id===6) qs=buildL6();
+  else if(id===7) qs=collect(10, ()=>genL7());
+  else if(id===8) qs=buildL8();
+  else if(id===9) qs=collect(10, ()=>genL9());
+  else if(id===10) qs=buildL10();
+  else qs=shuffle([1,2,3,4,5,6,7,8,9,10]).map(makeQuestion);
+  qs.forEach(q=>{ if(!q.tag) q.tag=LEVELS[q.topic].name; });
+  return qs;
+}
+
+/* ───────── 5. 儲存（localStorage 一律包 try/catch） ───────── */
+const KEY='hinson_space_math_v1';
+function defaults(){ return {coins:0, best:{}, landed:{}, badges:{}, weak:{}}; }
+function load(){
+  try{
+    const s=localStorage.getItem(KEY);
+    if(s){
+      const o=JSON.parse(s), d=defaults();
+      if(o && typeof o==='object'){
+        ['best','landed','badges','weak'].forEach(k=>{ if(o[k] && typeof o[k]==='object') d[k]=o[k]; });
+        if(typeof o.coins==='number' && isFinite(o.coins)) d.coins=o.coins;
+      }
+      return d;
+    }
+  }catch(e){}
+  return defaults();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
+let data = load();
+
+/* ───────── 6. 遊戲狀態 ───────── */
+const state = {
+  screen:'none', level:0, qs:[], idx:0, answered:false, input:'',
+  correct:0, combo:0, bestCombo:0, score:0,
+  log:[], timeDone:0, qAcc:0, qStart:0, qRun:false,
+  startTs:0, newBadges:[], timesTotal:0, timesOk:0
+};
+let tick=null, mounted=false, toastTimer=null;
+const $ = id => document.getElementById(id);
+const cur = ()=>state.qs[state.idx];
+const fmtSecs = t => t>=60 ? `${Math.floor(t/60)} 分 ${(t%60).toFixed(1)} 秒` : `${t.toFixed(1)} 秒`;
+const fmtClock = t => { t=Math.floor(t); return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`; };
+
+function qElapsed(){ return state.qAcc + (state.qRun ? (Date.now()-state.qStart)/1000 : 0); }
+function startQTimer(){ state.qAcc=0; state.qStart=Date.now(); state.qRun=true; }
+function pauseQTimer(){ if(state.qRun){ state.qAcc+=(Date.now()-state.qStart)/1000; state.qRun=false; } }
+function resumeQTimer(){ if(!state.qRun && !state.answered && state.screen==='quiz'){ state.qStart=Date.now(); state.qRun=true; } }
+/* 答完之後 timeDone 已經包咗呢題嘅用時，唔好重複計 */
+const totalTime = ()=>state.timeDone+(state.answered?0:qElapsed());
+
+function sfx(ok){
+  try{
+    if(typeof gs==='undefined' || !gs.sfx || typeof playBeep!=='function') return;
+    if(ok){ playBeep(660,0.08,'sine'); setTimeout(()=>playBeep(880,0.12,'sine'),90); }
+    else playBeep(200,0.18,'sawtooth');
+  }catch(e){}
+}
+function toast(html){
+  const el=$('sg-toast'); if(!el) return;
+  el.innerHTML=html; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2800);
+}
+function unlock(id){
+  if(data.badges[id]) return;
+  data.badges[id]=Date.now();
+  state.newBadges.push(id);
+  const b=BADGES.find(x=>x.id===id);
+  if(b) toast(`<span>${b.icon}</span> 新成就：<b>${b.name}</b>`);
+  save();
+}
+
+/* ───────── 7. 畫面 HTML ───────── */
+const ROCKET_SVG = `<svg viewBox="0 0 120 60" aria-hidden="true">
+  <g class="sg-flame"><path d="M30 30 L4 17 Q14 30 4 43 Z" fill="#ffb300"/><path d="M30 30 L14 22 Q21 30 14 38 Z" fill="#ff5252"/></g>
+  <path d="M34 21 L16 4 L52 17 Z" fill="#ff5252"/>
+  <path d="M34 39 L16 56 L52 43 Z" fill="#ff5252"/>
+  <path d="M26 30 C26 11 64 7 110 30 C64 53 26 49 26 30 Z" fill="#f7f9ff" stroke="#b9c6ff" stroke-width="2"/>
+  <path d="M84 15 Q102 21 112 30 Q102 39 84 45 Q91 30 84 15 Z" fill="#ff5252"/>
+  <circle cx="60" cy="30" r="10" fill="#33a1ff" stroke="#ffffff" stroke-width="3.5"/>
+  <circle cx="56.5" cy="26.5" r="3" fill="#ffffff" opacity=".85"/>
+</svg>`;
+
+function sceneHtml(L){
+  const ticks='<i></i>'.repeat(11);
+  return `<div class="sg-scene" style="--pos:0">
+    <div class="sg-stars2"></div>
+    <div class="sg-earth"><span>地球</span></div>
+    <div class="sg-ticks">${ticks}</div>
+    <div class="sg-planet sg-planet-${L.id}"><span class="sg-pname">${L.planet}</span></div>
+    <div class="sg-rocket">${ROCKET_SVG}</div>
+  </div>`;
+}
+
+const KEYPAD_HTML = ['7','8','9','del','4','5','6','clr','1','2','3','ok','0','dot'].map(k=>{
+  const label = {del:'⌫', clr:'清空', ok:'確定 ✓', dot:'.'}[k] || k;
+  const cls = {del:'sg-key-del', clr:'sg-key-clr', ok:'sg-key-ok', dot:'sg-key-dot'}[k] || '';
+  const aria = {del:'刪除', clr:'清空', ok:'確定', dot:'小數點'}[k];
+  return `<button type="button" class="sg-key sg-k-${k} ${cls}" data-k="${k==='dot'?'.':k}"${aria?` aria-label="${aria}"`:''}>${label}</button>`;
+}).join('');
+
+const MCQ_HTML = [0,1,2,3].map(i=>
+  `<button type="button" class="sg-opt sg-opt-${i}" data-opt="${i}"><span class="sg-opt-l">${'ABCD'[i]}</span><span class="sg-opt-t"></span></button>`
+).join('');
+
+const HTML_ALL = `
+<div id="screen-sg-hub" class="screen sg-screen">
+  <div class="sg-wrap">
+    <header class="sg-top">
+      <button type="button" class="sg-btn sg-btn-ghost" data-act="back">← 返回</button>
+      <h1 class="sg-title">🚀 太空數學特訓</h1>
+      <div class="sg-chip" title="金幣">🪙 <b id="sg-hub-coins">0</b></div>
+    </header>
+    <p class="sg-lead">揀一個關卡，每關 10 題。答啱一題，火箭就向星球飛前一格！</p>
+    <div class="sg-tools">
+      <button type="button" class="sg-btn sg-btn-gold" data-act="badges">🏅 我嘅成就 <b id="sg-badge-count">0/6</b></button>
+    </div>
+    <div class="sg-levels" id="sg-levels"></div>
+  </div>
+</div>
+
+<div id="screen-sg-quiz" class="screen sg-screen">
+  <div class="sg-wrap sg-quizwrap">
+    <header class="sg-qtop">
+      <button type="button" class="sg-iconbtn" data-act="quit" aria-label="離開">✕</button>
+      <div class="sg-stat"><small>題目</small><b id="sg-qno">1 / 10</b></div>
+      <div class="sg-stat"><small>連擊</small><b id="sg-combo">🔥 0</b></div>
+      <div class="sg-stat"><small>用時</small><b id="sg-time">0:00</b></div>
+      <div class="sg-stat"><small>金幣</small><b id="sg-qcoins">🪙 0</b></div>
+    </header>
+    <div id="sg-scene-wrap"></div>
+    <main class="sg-main">
+      <section class="sg-qpanel">
+        <div class="sg-tag" id="sg-tag"></div>
+        <div class="sg-qtext" id="sg-qtext"></div>
+        <div class="sg-qsub" id="sg-qsub"></div>
+      </section>
+      <section class="sg-answer">
+        <div class="sg-keypad" id="sg-keypad">${KEYPAD_HTML}</div>
+        <div class="sg-mcq hidden" id="sg-mcq">${MCQ_HTML}</div>
+        <div class="sg-fb hidden" id="sg-fb" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="screen-sg-result" class="screen sg-screen">
+  <div class="sg-wrap">
+    <header class="sg-top sg-top-center"><h1 class="sg-title" id="sg-res-title"></h1></header>
+    <div id="sg-res-scene"></div>
+    <p class="sg-res-msg" id="sg-res-msg"></p>
+    <div class="sg-stats" id="sg-res-stats"></div>
+    <div class="sg-records" id="sg-res-records"></div>
+    <div class="sg-actions">
+      <button type="button" class="sg-btn sg-btn-green" data-act="again">🔁 再玩一次</button>
+      <button type="button" class="sg-btn sg-btn-blue" data-act="hub">🗺️ 揀關卡</button>
+    </div>
+    <section class="sg-review" id="sg-review"></section>
+  </div>
+</div>
+
+<div id="screen-sg-badges" class="screen sg-screen">
+  <div class="sg-wrap">
+    <header class="sg-top">
+      <button type="button" class="sg-btn sg-btn-ghost" data-act="hub">← 返回</button>
+      <h1 class="sg-title">🏅 我嘅成就</h1>
+      <div></div>
+    </header>
+    <div class="sg-badges" id="sg-badges"></div>
+  </div>
+</div>
+
+<div id="sg-toast" class="sg-toast" role="status"></div>`;
+
+/* ───────── 8. 畫面邏輯 ───────── */
+function mount(){
+  if(mounted) return;
+  mounted=true;
+  const host=document.createElement('div');
+  host.id='sg-host';
+  host.innerHTML=HTML_ALL;
+  document.body.appendChild(host);
+  host.addEventListener('click', onClick);
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) pauseQTimer(); else resumeQTimer(); });
+}
+
+function open(){
+  mount();
+  state.screen='hub';
+  renderHub();
+  showScreen('screen-sg-hub');
+}
+
+function refreshCard(){
+  if(typeof document==='undefined') return;
+  const bar=document.getElementById('pb-space');
+  if(!bar) return;
+  const landed=Object.keys(data.landed).length;
+  bar.style.width=Math.round(landed/11*100)+'%';
+}
+
+function renderHub(){
+  $('sg-hub-coins').textContent=data.coins;
+  const weakTop=Object.keys(data.weak).filter(k=>data.weak[k]>0)
+    .sort((a,b)=>data.weak[b]-data.weak[a]).slice(0,3).map(k=>k.replace('x','×'));
+  let html='';
+  LEVELS.slice(1).forEach(L=>{
+    const b=data.best[L.id];
+    const rec=(b && b.score>0)
+      ? `最高 ${b.score} 分${typeof b.time==='number'?` · 最快 ${fmtSecs(b.time)}`:''}`
+      : '未挑戰';
+    const weak=(L.id===2 && weakTop.length) ? `<span class="sg-lv-weak">📌 常錯：${weakTop.join('、')}</span>` : '';
+    html+=`<button type="button" class="sg-level${L.id===11?' sg-level-wide':''}" data-act="level" data-level="${L.id}">
+      <span class="sg-lv-planet sg-planet sg-planet-${L.id}"></span>
+      <span class="sg-lv-info">
+        <span class="sg-lv-num">第 ${L.id} 關 ${data.landed[L.id]?'<em title="已成功登陸">⭐</em>':''}</span>
+        <span class="sg-lv-name">${L.icon} ${L.name}</span>
+        <span class="sg-lv-desc">${L.desc}</span>
+        <span class="sg-lv-best">${rec}</span>
+        ${weak}
+      </span>
+    </button>`;
+  });
+  $('sg-levels').innerHTML=html;
+  $('sg-badge-count').textContent=`${Object.keys(data.badges).length}/${BADGES.length}`;
+}
+
+function renderBadges(){
+  $('sg-badges').innerHTML=BADGES.map(b=>{
+    const got=data.badges[b.id];
+    return `<div class="sg-badge ${got?'got':'lock'}">
+      <div class="sg-badge-ico">${got?b.icon:'🔒'}</div>
+      <div class="sg-badge-name">${b.name}</div>
+      <div class="sg-badge-desc">${b.desc}</div>
+      <div class="sg-badge-st">${got?'已解鎖 ✓':'未解鎖'}</div>
+    </div>`;
+  }).join('');
+}
+
+function startLevel(id){
+  state.level=id; state.qs=buildLevel(id); state.idx=0;
+  state.correct=0; state.combo=0; state.bestCombo=0; state.score=0;
+  state.log=[]; state.timeDone=0; state.newBadges=[];
+  state.startTs=Date.now(); state.screen='quiz';
+  const L=LEVELS[id];
+  $('sg-scene-wrap').innerHTML=sceneHtml(L);
+  showScreen('screen-sg-quiz');
+  clearInterval(tick); tick=setInterval(updateTimeUI,250);
+  renderQuestion();
+}
+
+function toTop(){
+  try{
+    window.scrollTo(0,0);
+    if(document.body) document.body.scrollTop=0;
+    if(document.documentElement) document.documentElement.scrollTop=0;
+  }catch(e){}
+}
+
+function setPos(n, wrapId){
+  const sc=document.querySelector(`#${wrapId||'sg-scene-wrap'} .sg-scene`);
+  if(sc) sc.style.setProperty('--pos', n);
+}
+
+function updateTimeUI(){ const el=$('sg-time'); if(el) el.textContent=fmtClock(totalTime()); }
+function updateHeader(){
+  $('sg-qno').textContent=`${Math.min(state.idx+1,10)} / 10`;
+  $('sg-combo').textContent=`🔥 ${state.combo}`;
+  $('sg-qcoins').textContent=`🪙 ${state.score}`;
+  updateTimeUI();
+}
+
+function renderQuestion(){
+  const q=cur();
+  state.answered=false; state.input='';
+  $('sg-tag').textContent=`${LEVELS[q.topic].icon} ${q.tag}`;
+  let html=toHtml(q.html);
+  if(q.type==='num') html=html.replace('{A}','<span class="sg-abox" id="sg-abox"></span>');
+  $('sg-qtext').innerHTML=html;
+  $('sg-qsub').innerHTML=q.sub?toHtml(q.sub):'';
+  const fb=$('sg-fb'); fb.classList.add('hidden'); fb.innerHTML='';
+  if(q.type==='num'){
+    $('sg-keypad').classList.remove('hidden'); $('sg-mcq').classList.add('hidden');
+    updateAbox();
+  } else {
+    $('sg-keypad').classList.add('hidden'); $('sg-mcq').classList.remove('hidden');
+    document.querySelectorAll('#sg-mcq .sg-opt').forEach((b,i)=>{
+      b.className=`sg-opt sg-opt-${i}`; b.disabled=false;
+      b.querySelector('.sg-opt-t').innerHTML=toHtml(q.opts[i]);
+    });
+  }
+  startQTimer();
+  updateHeader();
+  toTop();
+}
+
+function updateAbox(cls){
+  const el=$('sg-abox'); if(!el) return;
+  el.className='sg-abox'+(cls?' '+cls:'')+(state.input===''?' empty':'');
+  el.textContent = state.input===''?'？':state.input;
+}
+
+function pressKey(k){
+  const q=cur();
+  if(state.answered || !q || q.type!=='num') return;
+  if(k==='ok'){ submitNum(); return; }
+  if(k==='del') state.input=state.input.slice(0,-1);
+  else if(k==='clr') state.input='';
+  else if(k==='.'){
+    if(state.input.indexOf('.')>=0) return;
+    state.input = state.input===''?'0.':state.input+'.';
+  } else {
+    if(state.input.length>=9) return;
+    state.input = state.input==='0'? k : state.input+k;
+  }
+  updateAbox();
+}
+
+function submitNum(){
+  const q=cur();
+  const u=normInput(state.input);
+  if(u===null){
+    const el=$('sg-abox'); if(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+    return;
+  }
+  finish(u===q.ans, state.input);
+}
+function chooseOpt(i){
+  const q=cur();
+  if(state.answered || !q || q.type!=='mcq') return;
+  finish(i===q.correct, i);
+}
+
+function finish(ok, userVal){
+  const q=cur();
+  state.answered=true;
+  const dt=qElapsed(); pauseQTimer(); state.timeDone+=dt;
+  let gain=0, bonus=0;
+  if(ok){
+    state.combo++; state.correct++;
+    state.bestCombo=Math.max(state.bestCombo,state.combo);
+    gain=10; if(state.combo>=3) bonus=5;
+    state.score+=gain+bonus; data.coins+=gain+bonus;
+    unlock('first');
+    if(state.combo>=5) unlock('combo5');
+  } else {
+    state.combo=0;
+  }
+  if(q.meta && q.meta.pair){
+    const w=data.weak[q.meta.pair]||0;
+    const nw = ok ? Math.max(0,w-1) : w+1;
+    if(nw>0) data.weak[q.meta.pair]=nw; else delete data.weak[q.meta.pair];
+  }
+  if(q.sub2==='times'){ state.timesTotal++; if(ok) state.timesOk++; }
+  state.log.push({q, ok, user:userVal, dt});
+  save();
+  sfx(ok);
+
+  setPos(state.correct);
+  if(!ok){
+    const r=document.querySelector('#sg-scene-wrap .sg-rocket');
+    if(r){ r.classList.remove('wobble'); void r.offsetWidth; r.classList.add('wobble'); }
+  }
+  if(q.type==='num'){
+    updateAbox(ok?'good':'bad');
+  } else {
+    document.querySelectorAll('#sg-mcq .sg-opt').forEach((b,i)=>{
+      b.disabled=true;
+      if(i===q.correct) b.classList.add('is-right');
+      else if(i===userVal) b.classList.add('is-wrong');
+      else b.classList.add('is-dim');
+    });
+  }
+  updateHeader();
+  renderFeedback(q, ok, userVal, dt, gain, bonus);
+}
+
+function userShown(q, v){ return q.type==='mcq' ? toHtml(q.opts[v]) : `${v}${q.unit||''}`; }
+function ansShown(q){ return q.type==='mcq' ? toHtml(q.ans) : `${q.ans}${q.unit||''}`; }
+
+function renderFeedback(q, ok, userVal, dt, gain, bonus){
+  const last=state.idx>=state.qs.length-1;
+  const secs=dt.toFixed(1);
+  const praise=['好叻！','正確！','好嘢！','繼續保持！'];
+  let head,body='';
+  if(ok){
+    let msg;
+    if(q.fast) msg = dt<=6 ? '⚡ 又快又準，好叻！' : '答啱咗！下次再快啲就更厲害！';
+    else msg = pick(praise);
+    head=`<div class="sg-fb-head"><span class="sg-fb-ico">✅</span><b>答啱咗！</b><span class="sg-fb-time">⏱ 用咗 ${secs} 秒</span></div>`;
+    body=`<div class="sg-fb-reward">+${gain} 🪙${bonus?` <em>連擊獎勵 +${bonus} 🪙</em>`:''}</div>`+
+         (state.combo>=3?`<div class="sg-fb-combo">🔥 ${state.combo} 連擊！</div>`:'')+
+         `<div class="sg-fb-msg">${msg}</div>`;
+  } else {
+    let note='';
+    if(q.userNote && q.type==='num'){ const u=normInput(String(userVal)); note=u?q.userNote(u):''; }
+    head=`<div class="sg-fb-head"><span class="sg-fb-ico">❌</span><b>答錯咗，唔緊要！</b><span class="sg-fb-time">⏱ 用咗 ${secs} 秒</span></div>`;
+    body=`<div class="sg-fb-ans">你嘅答案：<b class="bad">${userShown(q,userVal)}</b>　正確答案：<b class="good">${ansShown(q)}</b></div>`+
+         `<div class="sg-fb-expl"><div class="sg-fb-how">點樣計？</div>${toHtml(q.expl)}${note?`<br>${note}`:''}</div>`+
+         `<div class="sg-fb-msg">${q.fast?'睇下點計，下次又快又準！':'睇下點計，下次一定得！'}</div>`;
+  }
+  const fb=$('sg-fb');
+  fb.className='sg-fb '+(ok?'is-good':'is-bad');
+  fb.innerHTML=`${head}${body}<button type="button" class="sg-btn sg-btn-green sg-next" data-act="next">${last?'完成 🚀':'下一題 ▶'}</button>`;
+  if(q.type==='num') $('sg-keypad').classList.add('hidden');
+  try{ fb.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){}
+}
+
+function next(){
+  if(!state.answered) return;
+  state.idx++;
+  if(state.idx>=state.qs.length) finishLevel(); else renderQuestion();
+}
+
+function finishLevel(){
+  clearInterval(tick); tick=null;
+  state.screen='result';
+  const L=LEVELS[state.level], n=state.correct, perfect=n===10;
+  const time=Math.round(state.timeDone*10)/10;
+  const prev=data.best[state.level] || {score:0, time:null};
+  const rec={score:false, time:false};
+  const nb={score:prev.score, time:(typeof prev.time==='number'?prev.time:null)};
+  if(state.score>prev.score){ nb.score=state.score; rec.score=prev.score>0; }
+  if(perfect){
+    data.landed[state.level]=true;
+    if(nb.time===null || time<nb.time){ rec.time=nb.time!==null; nb.time=time; }
+  }
+  data.best[state.level]=nb;
+  if(perfect) unlock('perfect');
+  if(state.level===2 && state.timesTotal>=3 && state.timesOk===state.timesTotal) unlock('table');
+  if(data.coins>=500) unlock('rich');
+  if(Object.keys(data.landed).length>=11) unlock('explorer');
+  save(); refreshCard();
+  try{ if(typeof logSession==='function') logSession('太空數學：'+L.name,'🚀',10,n,state.startTs); }catch(e){}
+  renderResult(L, n, perfect, time, nb, rec);
+  showScreen('screen-sg-result');
+  toTop();
+}
+
+function renderResult(L, n, perfect, time, best, rec){
+  $('sg-res-title').textContent = perfect ? `🎉 成功登陸${L.planet}！` : (n>=7 ? '🚀 差少少就登陸！' : '🌠 繼續加油！');
+  const sc=$('sg-res-scene');
+  sc.innerHTML=sceneHtml(L);
+  const el=sc.querySelector('.sg-scene');
+  /* 畫面顯示咗之後，火箭先飛去佢到達嘅格數；全對就降落 */
+  setTimeout(()=>{
+    el.style.setProperty('--pos', n);
+    if(perfect) setTimeout(()=>el.classList.add('landed'), 900);
+  }, 450);
+  $('sg-res-msg').textContent = perfect
+    ? '10 題全部答啱，火箭穩穩降落，你真係太叻啦！'
+    : `火箭飛咗 ${n} 格，仲差 ${10-n} 格就登陸${L.planet}。睇下下面嘅錯題，再試一次！`;
+  $('sg-res-stats').innerHTML=
+    `<div><small>答啱</small><b>${n} / 10</b></div>`+
+    `<div><small>用時</small><b>${fmtSecs(time)}</b></div>`+
+    `<div><small>本關分數</small><b>${state.score}</b></div>`+
+    `<div><small>最高分</small><b>${best.score}</b></div>`;
+  const notes=[];
+  notes.push(`<div class="sg-rec">🪙 今次賺咗 <b>${state.score}</b> 金幣，共有 <b>${data.coins}</b> 金幣</div>`);
+  if(rec.score) notes.push('<div class="sg-rec good">🏆 新紀錄！最高分</div>');
+  if(rec.time) notes.push('<div class="sg-rec good">⚡ 新紀錄！全對最快用時</div>');
+  if(perfect && !rec.time && best.time===time) notes.push(`<div class="sg-rec">⚡ 全對用時 ${fmtSecs(time)}</div>`);
+  if(!perfect) notes.push('<div class="sg-rec">💡 全對先可以登陸，亦先會記錄最快用時</div>');
+  state.newBadges.forEach(id=>{
+    const b=BADGES.find(x=>x.id===id);
+    if(b) notes.push(`<div class="sg-rec gold">${b.icon} 新成就：<b>${b.name}</b></div>`);
+  });
+  $('sg-res-records').innerHTML=notes.join('');
+  renderReview();
+}
+
+function renderReview(){
+  const wrong=state.log.map((r,i)=>({r,i})).filter(x=>!x.r.ok);
+  const box=$('sg-review');
+  if(!wrong.length){
+    box.innerHTML='<h2>📝 錯題重溫</h2><div class="sg-rv-empty">冇錯題，全部答啱！🎉</div>';
+    return;
+  }
+  box.innerHTML='<h2>📝 錯題重溫</h2>'+wrong.map(({r,i})=>{
+    const q=r.q;
+    let note='';
+    if(q.userNote && q.type==='num'){ const u=normInput(String(r.user)); note=u?q.userNote(u):''; }
+    return `<article class="sg-rv">
+      <div class="sg-rv-no">第 ${i+1} 題 · ${q.tag}</div>
+      <div class="sg-rv-q">${toHtml(q.html).replace('{A}','<span class="sg-blank">？</span>')}${q.sub?`<span class="sg-rv-sub">${toHtml(q.sub)}</span>`:''}</div>
+      <div class="sg-rv-row"><span>你嘅答案</span><b class="bad">${userShown(q,r.user)}</b></div>
+      <div class="sg-rv-row"><span>正確答案</span><b class="good">${ansShown(q)}</b></div>
+      <div class="sg-rv-ex"><div class="sg-fb-how">點樣計？</div>${toHtml(q.expl)}${note?`<br>${note}`:''}</div>
+    </article>`;
+  }).join('');
+}
+
+function quit(){
+  if(!confirm('確定離開？今次嘅成績唔會記錄（已經賺到嘅金幣會保留）。')) return;
+  clearInterval(tick); tick=null; pauseQTimer();
+  open();
+}
+
+function onClick(e){
+  const t=e.target.closest('[data-act],[data-k],[data-opt]'); if(!t) return;
+  if(t.dataset.k!==undefined){ pressKey(t.dataset.k); }
+  else if(t.dataset.opt!==undefined){ chooseOpt(+t.dataset.opt); }
+  else {
+    const act=t.dataset.act;
+    if(act==='level') startLevel(+t.dataset.level);
+    else if(act==='back'){ state.screen='none'; showScreen('screen-dashboard'); }
+    else if(act==='badges'){ renderBadges(); state.screen='badges'; showScreen('screen-sg-badges'); }
+    else if(act==='hub') open();
+    else if(act==='again') startLevel(state.level);
+    else if(act==='next') next();
+    else if(act==='quit') quit();
+  }
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+
+function onKey(e){
+  if(state.screen!=='quiz' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const k=e.key, q=cur();
+  if(!q) return;
+  if(state.answered){
+    if(k==='Enter' || k===' '){ e.preventDefault(); next(); }
+    return;
+  }
+  if(q.type==='num'){
+    if(/^[0-9]$/.test(k)){ e.preventDefault(); pressKey(k); }
+    else if(k==='.'){ e.preventDefault(); pressKey('.'); }
+    else if(k==='Backspace'){ e.preventDefault(); pressKey('del'); }
+    else if(k==='Delete' || k==='Escape'){ e.preventDefault(); pressKey('clr'); }
+    else if(k==='Enter'){ e.preventDefault(); pressKey('ok'); }
+  } else {
+    if(/^[1-4]$/.test(k)){ e.preventDefault(); chooseOpt(+k-1); }
+    else if(/^[a-dA-D]$/.test(k)){ e.preventDefault(); chooseOpt(k.toLowerCase().charCodeAt(0)-97); }
+  }
+}
+
+/* ───────── 9. 對外介面 ───────── */
+const SG = {
+  open, refreshCard, LEVELS, BADGES,
+  buildLevel, makeQuestion, normInput, toHtml,
+  _data:()=>data
+};
+root.SG = SG;
+if(typeof document!=='undefined') refreshCard();
+
+})(typeof window!=='undefined' ? window : globalThis);
