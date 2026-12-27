@@ -188,6 +188,21 @@
 .sg-level[data-level="9"]  { --lv: #d9aa8f; }
 .sg-level[data-level="10"] { --lv: #ff5ec8; }
 .sg-level[data-level="11"] { --lv: #a65bff; }
+.sg-level[data-level="12"] { --lv: #9fd8ff; }
+.sg-level[data-level="13"] { --lv: #ffb454; }
+.sg-level[data-level="14"] { --lv: #f19ab8; }
+.sg-level[data-level="15"] { --lv: #b9bfd8; }
+.sg-level[data-level="16"] { --lv: #a99880; }
+.sg-level[data-level="17"] { --lv: #4fd6f0; }
+.sg-level[data-level="18"] { --lv: #7be0c8; }
+.sg-level[data-level="19"] { --lv: #ffd93d; }
+.sg-level[data-level="20"] { --lv: #8a5cff; }
+/* 第二部分（第 12–20 關）標題 */
+.sg-sec {
+  grid-column: 1 / -1; width: max-content; max-width: 100%; margin: 10px 0 0; padding: 6px 18px;
+  border-radius: 99px; background: var(--sg-card); box-shadow: var(--sg-shadow);
+  font-size: 18px; font-weight: 800; color: var(--sg-ink);
+}
 .sg-lv-planet { width: 62px; height: 62px; margin-left: 4px; }
 .sg-lv-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .sg-lv-num { font-size: 12.5px; font-weight: 800; color: var(--sg-ink2); letter-spacing: .04em; }
@@ -247,6 +262,51 @@
     radial-gradient(circle at 35% 30%, #f6e6ff, #a65bff 50%, #3b1a8c);
   animation: sgGlow 2.6s ease-in-out infinite alternate; }
 .sg-lv-planet.sg-planet-9::after { font-size: 20px; }
+
+/* 第 12–20 關嘅星球 */
+.sg-planet-12 { background:                                   /* 木衛二：冰面同裂紋 */
+    linear-gradient(118deg, transparent 44%, rgba(176,98,70,.62) 45% 47%, transparent 48%),
+    linear-gradient(36deg, transparent 56%, rgba(176,98,70,.5) 57% 59%, transparent 60%),
+    linear-gradient(160deg, transparent 30%, rgba(176,98,70,.4) 31% 32.5%, transparent 34%),
+    radial-gradient(circle at 32% 30%, #ffffff, #d4ebff 52%, #86aed2); }
+.sg-planet-13 { background:                                   /* 土衛六：橙色濃霧 */
+    repeating-linear-gradient(172deg, rgba(255,255,255,.14) 0 9%, rgba(120,60,10,.10) 9% 18%),
+    radial-gradient(circle at 32% 30%, #ffe3ae, #e8963a 55%, #86450f); }
+.sg-planet-14 { background:                                   /* 海衛一：粉紅冰面 */
+    radial-gradient(circle at 66% 62%, rgba(150,80,110,.45) 0 7%, transparent 8%),
+    radial-gradient(circle at 36% 68%, rgba(150,80,110,.4) 0 5%, transparent 6%),
+    radial-gradient(circle at 58% 30%, rgba(150,80,110,.35) 0 5%, transparent 6%),
+    radial-gradient(circle at 32% 30%, #fff1f6, #e8a8c5 55%, #985872); }
+.sg-planet-15 { background:                                   /* 鬩神星：灰白冰星 */
+    radial-gradient(circle at 64% 66%, rgba(80,84,120,.4) 0 8%, transparent 9%),
+    radial-gradient(circle at 30% 60%, rgba(80,84,120,.32) 0 5%, transparent 6%),
+    radial-gradient(circle at 32% 30%, #ffffff, #cfd4ea 55%, #7a82a8); }
+.sg-planet-16 { background:                                   /* 穀神星：岩石＋亮點 */
+    radial-gradient(circle at 60% 44%, rgba(255,255,255,.95) 0 5%, transparent 6%),
+    radial-gradient(circle at 66% 66%, rgba(60,50,40,.5) 0 8%, transparent 9%),
+    radial-gradient(circle at 34% 70%, rgba(60,50,40,.42) 0 6%, transparent 7%),
+    radial-gradient(circle at 32% 30%, #e9e2d4, #9b8e7a 55%, #54483a); }
+.sg-planet-17 { background: radial-gradient(circle at 34% 32%, #f4ffff, #8aeaff 52%, #1d86b5);   /* 彗星：有尾 */
+  box-shadow: inset -9px -9px 16px rgba(0, 0, 40, .32), inset 5px 5px 10px rgba(255, 255, 255, .25), 0 0 18px 4px rgba(150, 236, 255, .7); }
+.sg-planet-17::before {
+  content: ''; position: absolute; left: -140%; width: 194%; top: 8%; height: 44%;
+  background: linear-gradient(90deg, rgba(150,236,255,0), rgba(150,236,255,.75) 70%, rgba(150,236,255,0));
+  border-radius: 50%; transform: rotate(-28deg); transform-origin: 72% 50%; pointer-events: none;
+}
+.sg-lv-planet.sg-planet-17::before { left: -30%; width: 104%; }      /* 關卡卡片入面：尾短啲，唔好伸出卡片外面撞到隔離張卡 */
+.sg-planet-18 { background:                                   /* 水晶星 */
+    radial-gradient(circle at 32% 28%, rgba(255,255,255,.75), transparent 42%),
+    conic-gradient(from 20deg, #b9fff1, #5ad7ff, #a78bff, #ff9be6, #fff3a6, #b9fff1); }
+.sg-planet-19 { background: radial-gradient(circle at 32% 30%, #fffbd2, #ffd93d 50%, #c78a00); }   /* 閃電星 */
+.sg-planet-19::after {
+  content: '⚡'; position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%);
+  line-height: 1; font-size: 26px;
+}
+.sg-lv-planet.sg-planet-19::after { font-size: 24px; }
+.sg-planet-20 { background:                                   /* 銀河星 */
+    radial-gradient(circle at 50% 50%, #ffffff 0 5%, rgba(255,255,255,0) 15%),
+    conic-gradient(from 0deg, #1a0b52, #5b2bd1, #ff5ec8, #1a0b52, #2fa8ff, #5b2bd1, #1a0b52);
+  animation: sgGlow 2.6s ease-in-out infinite alternate; }
 
 /* ── 場景：地球 → 星球 ── */
 #sg-scene-wrap { margin: 0; }
@@ -412,6 +472,82 @@
 .sg-key-ok  { --edge: #12854a; background: linear-gradient(180deg, #43dc86, #1fb05f); color: #fff; font-size: clamp(19px, 5.6vw, 26px); }
 .sg-key-dot { font-size: clamp(30px, 8.6vw, 42px); }
 
+/* ── 第 12–20 關：多一行掣（小數／分數模式、%、下一格）；舊關卡冇呢行，鍵盤維持原狀 ── */
+.sg-xkey { display: none; }
+.sg-keypad.sg-ext {
+  --h: clamp(46px, 7.4vh, 64px);                       /* 多一行掣，每粒掣收細少少，一頁入得哂 */
+  grid-template-rows: calc(var(--h) * .74) repeat(4, var(--h));
+  grid-template-areas:
+    "mdec mfrac pct nxt"
+    "k7 k8 k9 del"
+    "k4 k5 k6 clr"
+    "k1 k2 k3 ok"
+    "k0 k0 dot ok";
+}
+.sg-keypad.sg-ext .sg-xkey { display: block; }
+.sg-k-mdec { grid-area: mdec; } .sg-k-mfrac { grid-area: mfrac; } .sg-k-pct { grid-area: pct; } .sg-k-nxt { grid-area: nxt; }
+.sg-key-mode { --edge: #8aa7cf; background: var(--sg-card2); color: var(--sg-ink); font-size: clamp(16px, 4.6vw, 22px); }
+.sg-key-mode.on { --edge: #1a58c9; background: linear-gradient(180deg, #4a96ff, #2f6fe6); color: #fff; }
+.sg-key-pct { --edge: #8a40c9; background: linear-gradient(180deg, #d79bff, #b25bf0); color: #fff; font-size: clamp(24px, 6.4vw, 32px); }
+.sg-key-pct.on { box-shadow: 0 5px 0 var(--edge), 0 0 0 4px #ffd93d; }
+.sg-key-nxt { --edge: #0f8a96; background: linear-gradient(180deg, #5fe0ea, #27b9c7); color: #05363c; font-size: clamp(14px, 4vw, 19px); }
+.sg-key-nxt:disabled { opacity: .35; cursor: default; pointer-events: none; }
+
+/* 提示（唔當錯，再試一次）：輸入格題預留一行位置，提示出現／消失都唔會推郁鍵盤 */
+.sg-hint {
+  display: none; padding: 6px 12px; border-radius: 16px; text-align: center;
+  background: #fff4cf; color: #7a4d00; border: 3px solid #ffc42e;
+  font-size: clamp(14px, 3.9vw, 18px); font-weight: 800; line-height: 1.5;
+}
+.sg-answer.sg-has-hint .sg-hint { display: flex; align-items: center; justify-content: center; min-height: calc(1.5em + 18px); visibility: hidden; }
+.sg-answer.sg-has-hint .sg-hint.on { visibility: visible; }
+.sg-hint.pop { animation: sgPop .3s ease-out; }
+.sg-hint .frac { font-size: .95em; }
+@media (prefers-color-scheme: dark) { .sg-hint { background: #4a3a12; color: #ffe08a; border-color: #b8860b; } }
+
+/* 輸入格：小數模式一個格；分數模式 = 整數格 ＋ 直式分數（分子格／橫線／分母格） */
+.sg-abox.sg-aent {
+  display: inline-flex; align-items: center; gap: .14em; min-width: 0; margin: 0 .1em; padding: 0;
+  border: 0; background: none; border-radius: 0; vertical-align: middle;
+  font-size: .86em; color: var(--sg-blue-d);
+}
+.sg-aent.good { color: var(--sg-green-d); }
+.sg-aent.bad  { color: var(--sg-red-d); }
+.sg-cell {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.5em; min-height: 1.3em; padding: 0 .18em;
+  border: 3px dashed var(--sg-blue); border-radius: 12px;
+  background: var(--sg-card2); color: var(--sg-blue-d);
+  font-weight: 800; line-height: 1.2; cursor: pointer; touch-action: manipulation;
+  font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none;
+}
+.sg-cell:empty::before { content: attr(data-ph); font-size: .36em; font-weight: 800; letter-spacing: 0; color: var(--sg-ink2); opacity: .85; }
+.sg-c-dec { min-width: 2.4em; cursor: default; }
+.sg-cell.foc { border-style: solid; background: var(--sg-card); box-shadow: 0 0 0 4px rgba(47, 128, 255, .35); }
+.sg-cell.foc::after { content: ''; display: inline-block; width: 3px; height: .9em; margin-left: 2px; border-radius: 2px; background: currentColor; animation: sgBlink 1s step-end infinite; }
+.sg-fr { display: inline-flex; flex-direction: column; align-items: stretch; gap: .08em; }
+.sg-fr-bar { height: 0; border-top: .1em solid currentColor; border-radius: 2px; }
+.sg-fr .sg-cell { min-width: 1.5em; }
+.sg-pctmark { margin-left: .05em; font-weight: 800; color: #a64bf0; }
+.sg-aent.good .sg-cell { border-style: solid; border-color: var(--sg-green); background: var(--sg-good-bg); color: var(--sg-green-d); }
+.sg-aent.bad  .sg-cell { border-style: solid; border-color: var(--sg-red);   background: var(--sg-bad-bg);  color: var(--sg-red-d); }
+.sg-aent.good .sg-pctmark, .sg-aent.bad .sg-pctmark { color: inherit; }
+
+/* 方格圖（第 18 關） */
+.sgg-box { display: block; margin: 0 auto 10px; line-height: 0; }
+.sgg {
+  --n: 10; --cell: clamp(15px, 4.4vw, 24px);
+  display: inline-grid; grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell);
+  border: 3px solid var(--sg-ink); border-radius: 6px; background: var(--sg-card);
+  box-shadow: 0 3px 8px rgba(14, 58, 120, .22);
+}
+.sgg-5 { --cell: clamp(28px, 8.2vw, 46px); }
+.sgg i { display: block; box-sizing: border-box; border: 1px solid rgba(18, 48, 90, .4); background: var(--sg-card); }
+.sgg i.on { background: linear-gradient(135deg, #ffb347, #ff7a2f); border-color: rgba(120, 50, 0, .55); }
+@media (prefers-color-scheme: dark) { .sgg i { border-color: rgba(170, 190, 255, .42); } }
+.sgg-ask { display: block; font-size: .8em; line-height: 1.7; margin-top: 2px; }
+.sgg-ask .sg-abox.sg-aent { font-size: 1.2em; }          /* 句子字細少少，但答案格要夠大好撳 */
+
 /* ── 選擇題 ── */
 .sg-mcq { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .sg-opt {
@@ -437,6 +573,9 @@
   background: rgba(255, 255, 255, .3); font-size: 17px; text-shadow: none;
 }
 .sg-opt-t { flex: 1; text-align: center; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+/* 第 17 關（百分數讀法）：選項係長中文，一行一個、字細少少，唔好斷行 */
+.sg-mcq.sg-mcq-read { grid-template-columns: 1fr; gap: 10px; }
+.sg-mcq-read .sg-opt { min-height: clamp(58px, 9vh, 76px); font-size: clamp(22px, 5.8vw, 32px); }
 .sg-opt.is-right { background: linear-gradient(180deg, #44d884, #1fb05f); --edge: #12804a; box-shadow: 0 6px 0 var(--edge), 0 0 0 5px #fff, 0 0 0 9px var(--sg-green); animation: sgPop .35s ease-out; }
 .sg-opt.is-right::after { content: '✓'; position: absolute; right: 10px; top: 4px; font-size: 22px; }
 .sg-opt.is-wrong { background: linear-gradient(180deg, #ff7680, #e0333f); --edge: #a31d29; animation: sgShake .4s; }
@@ -579,7 +718,11 @@
   .sg-qpanel { padding: 10px 10px 12px; }
   .sg-main { gap: 10px; margin-top: 10px; }
   .sg-keypad { gap: 8px; --h: clamp(50px, 8.6vh, 64px); }
+  .sg-keypad.sg-ext { --h: clamp(44px, 7.4vh, 58px); }                       /* 第 12–20 關多一行掣，收細少少 */
+  .sg-answer.sg-has-hint .sg-hint { padding: 3px 10px; min-height: calc(1.5em + 12px); }
   .sg-qtop { margin-bottom: 8px; }
+  .sgg-5 { --cell: clamp(24px, 7vw, 36px); }
+  .sgg-10 { --cell: clamp(13px, 3.8vw, 19px); }
 }
 
 /* ── 橫向手機：左邊場景＋題目，右邊鍵盤 ── */
@@ -606,7 +749,13 @@
   .sg-qtext { margin-top: 4px; font-size: clamp(22px, 4.6vw, 34px); line-height: 1.35; }
   .sg-qsub { font-size: 14px; margin-top: 2px; }
   .sg-keypad { --h: clamp(44px, 14vh, 62px); gap: 7px; }
+  .sg-keypad.sg-ext { --h: clamp(38px, 11vh, 54px); gap: 6px; }               /* 第 12–20 關多一行掣，收細少少 */
+  .sg-answer.sg-has-hint .sg-hint { padding: 2px 8px; min-height: calc(1.5em + 10px); font-size: 14px; }
   .sg-key { font-size: clamp(22px, 4vw, 30px); border-radius: 14px; }
+  .sg-key-mode, .sg-key-nxt { font-size: clamp(14px, 2.6vw, 19px); }
+  .sg-key-pct { font-size: clamp(20px, 3.4vw, 26px); }
+  .sgg-5 { --cell: 22px; }
+  .sgg-10 { --cell: 12px; }
   .sg-mcq { gap: 8px; }
   .sg-opt { min-height: clamp(60px, 22vh, 84px); font-size: clamp(22px, 4.2vw, 32px); border-radius: 18px; }
   .sg-iconbtn { width: 44px; }
@@ -624,6 +773,7 @@
   .sg-qpanel { min-height: 340px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
   .sg-answer { margin: 0; max-width: none; }
   .sg-keypad { --h: 76px; }
+  .sg-keypad.sg-ext { --h: 70px; }
   .sg-scene { height: 126px; }
 }
 
