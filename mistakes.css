@@ -36,7 +36,7 @@
 .mk-view {
   max-height: 360px; margin-top: 8px; padding: 10px 12px; overflow: auto; -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border); border-radius: 10px; background: rgba(0,0,0,.28); color: var(--pearl);
-  font-size: .9rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere;
+  font-size: .9rem; line-height: 1.75; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
 }
 .mk-raw {                                                                /* 自動複製唔到先出現 */
   display: block; width: 100%; height: 240px; margin-top: 10px; padding: 10px 12px; resize: vertical;
@@ -57,6 +57,9 @@
 .mk-ex { font-size: .9rem; line-height: 1.9; color: var(--text-dim); }
 .mk-nb { white-space: nowrap; }
 .mk-bad { color: #ff9d9d; } .mk-good { color: #8cf0b4; }
+.mk-tag { display: inline-block; margin-left: 4px; padding: 0 9px; border-radius: 11px; background: rgba(255,184,77,.18); color: #ffd08a; font-size: .84rem; font-weight: 700; line-height: 1.7; }
+.mk-tag.dim { background: rgba(255,255,255,.08); color: var(--text-dim); font-weight: 400; }
+.mk-sub { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); font-size: .84rem; line-height: 1.6; color: var(--text-dim); }
 .mk-weak { padding-top: 8px; font-size: .9rem; color: var(--text-dim); }
 
 .mk-hint { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: .92rem; color: var(--pearl); }
