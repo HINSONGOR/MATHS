@@ -394,9 +394,9 @@ shape: [
   { id:'shp16', text:'菱形兩條對角線 12 cm 和 8 cm，面積是？',
     opts:['40 cm²','48 cm²','56 cm²','96 cm²'], ans:1,
     expl:'第一步：套用公式 面積 = <sup>1</sup>/<sub>2</sub> × 對角線₁ × 對角線₂<br>第二步：<sup>1</sup>/<sub>2</sub> × 12 × 8 = <strong class="correct-hl">48 cm²</strong>' },
-  { id:'shp17', text:'等邊三角形周長 36 cm，高 8 cm，面積是？',
+  { id:'shp17', text:'等腰三角形周長 32 cm，兩腰各長 10 cm，底邊上的高是 8 cm，面積是？',
     opts:['36 cm²','48 cm²','54 cm²','72 cm²'], ans:1,
-    expl:'第一步：求邊長（等邊三角形三邊相等）：<br>36 ÷ 3 = 12 cm<br>第二步：面積 = <sup>1</sup>/<sub>2</sub> × 底 × 高：<br><sup>1</sup>/<sub>2</sub> × 12 × 8 = <strong class="correct-hl">48 cm²</strong>' },
+    expl:'第一步：求底邊（等腰三角形兩腰相等）：<br>32 − 10 × 2 = 12 cm<br>第二步：面積 = <sup>1</sup>/<sub>2</sub> × 底 × 高：<br><sup>1</sup>/<sub>2</sub> × 12 × 8 = <strong class="correct-hl">48 cm²</strong>' },
   { id:'shp18', text:'圓柱底面直徑 6 cm，高 10 cm，體積（π ≈ 3.14）是？',
     opts:['188.4 cm³','282.6 cm³','314 cm³','565.2 cm³'], ans:1,
     expl:'第一步：求半徑：6 ÷ 2 = 3 cm<br>第二步：套用公式 體積 = π × r² × h：<br>3.14 × 9 × 10 = <strong class="correct-hl">282.6 cm³</strong>' },
@@ -492,10 +492,10 @@ word: [
     opts:['$60','$70','$75','$80'], ans:1,
     expl:'第一步：求買書同買食物共佔的分數（通分為 20）：<br><sup>2</sup>/<sub>5</sub> = <sup>8</sup>/<sub>20</sub>，<sup>1</sup>/<sub>4</sub> = <sup>5</sup>/<sub>20</sub>，相加 = <sup>13</sup>/<sub>20</sub><br>第二步：買玩具佔的分數 = 1 − <sup>13</sup>/<sub>20</sub> = <sup>7</sup>/<sub>20</sub><br>第三步：買玩具金額 = $200 × <sup>7</sup>/<sub>20</sub> = <strong class="correct-hl">$70</strong>' },
   { id:'wrd8',
-    context: '一節課有 60 名學生，其中男生人數是女生的 <sup>2</sup>/<sub>3</sub> 多 6 人。',
+    context: '一節課有 66 名學生，其中男生人數是女生的 <sup>2</sup>/<sub>3</sub> 多 6 人。',
     text: '女生有多少人？',
     opts:['30','32','34','36'], ans:3,
-    expl:'第一步：設女生為 x，男生 = <sup>2</sup>/<sub>3</sub>x + 6<br>第二步：全班方程：x + <sup>2</sup>/<sub>3</sub>x + 6 = 60<br>即 <sup>5</sup>/<sub>3</sub>x = 54<br>第三步：x = 54 ÷ <sup>5</sup>/<sub>3</sub> = 54 × <sup>3</sup>/<sub>5</sub> = <strong class="correct-hl">36</strong>' },
+    expl:'第一步：設女生為 x，男生 = <sup>2</sup>/<sub>3</sub>x + 6<br>第二步：全班方程：x + <sup>2</sup>/<sub>3</sub>x + 6 = 66<br>即 <sup>5</sup>/<sub>3</sub>x = 60<br>第三步：x = 60 ÷ <sup>5</sup>/<sub>3</sub> = 60 × <sup>3</sup>/<sub>5</sub> = <strong class="correct-hl">36</strong>' },
   { id:'wrd9',
     context: 'Hinson 以 $240 買了一款玩具，加價25%後出售。',
     text: '售價是多少？',
@@ -637,9 +637,9 @@ tsa: [
     expl:'第一步：求甲到達 B 城所需時間：<br>180 ÷ 60 = 3 小時<br>第二步：呢 3 小時內乙行咗多遠：<br>45 × 3 = 135 km<br>第三步：乙仲欠的距離：<br>180 − 135 = 45 km<br>第四步：乙仲需的時間 = 45 ÷ 45 = <strong class="correct-hl">1 小時</strong>' },
   { id:'tsa8',
     context: '一個圓形草坪，直徑 14 m，外圍有 1 m 闊的小路。（π ≈ <sup>22</sup>/<sub>7</sub>）',
-    text: '小路的面積是多少 m²？',
-    opts:['44 m²','48 m²','50 m²','52 m²'], ans:1,
-    expl:'第一步：草坪半徑 = 14 ÷ 2 = 7 m，連小路的外圓半徑 = 7 + 1 = 8 m<br>第二步：外圓面積 = <sup>22</sup>/<sub>7</sub> × 8² = <sup>22</sup>/<sub>7</sub> × 64 ≈ 201.1 m²<br>第三步：草坪（內圓）面積 = <sup>22</sup>/<sub>7</sub> × 7² = 154 m²<br>第四步：小路面積 = 外圓 − 內圓 ≈ 201.1 − 154 = 47.1 m²，最接近的選項是 <strong class="correct-hl">48 m²</strong>' },
+    text: '小路的面積是多少 m²？（取至十分位）',
+    opts:['44.0 m²','47.1 m²','50.3 m²','52.4 m²'], ans:1,
+    expl:'第一步：草坪半徑 = 14 ÷ 2 = 7 m，連小路的外圓半徑 = 7 + 1 = 8 m<br>第二步：外圓面積 = <sup>22</sup>/<sub>7</sub> × 8² = <sup>22</sup>/<sub>7</sub> × 64 ≈ 201.1 m²<br>第三步：草坪（內圓）面積 = <sup>22</sup>/<sub>7</sub> × 7² = 154 m²<br>第四步：小路面積 = 外圓 − 內圓 ≈ 201.1 − 154 = <strong class="correct-hl">47.1 m²</strong>' },
   { id:'tsa9',
     text: '一個數的 30% 加上 60 等於這個數的 <sup>3</sup>/<sub>5</sub>，求這個數',
     opts:['150','180','200','240'], ans:2,
@@ -972,7 +972,7 @@ mental: [
   { id:'m-conv-7',  mod:'mental', sub:'conv', type:'input', tag:'⚡ 快拆轉換', text:'75% 等於分數？（化最簡，格式：a/b）',              ans:'3/4',   expl:'第一步：75% 即係 <sup>75</sup>/<sub>100</sub><br>第二步：分子分母同除 25，化簡得 <strong class="correct-hl"><sup>3</sup>/<sub>4</sub></strong>' },
   { id:'m-conv-8',  mod:'mental', sub:'conv', type:'input', tag:'⚡ 快拆轉換', text:'0.375 等於分數？（格式：a/b）',                    ans:'3/8',   expl:'第一步：0.375 = <sup>375</sup>/<sub>1000</sub><br>第二步：分子分母同除 125，化簡得 <strong class="correct-hl"><sup>3</sup>/<sub>8</sub></strong>' },
   { id:'m-conv-9',  mod:'mental', sub:'conv', type:'input', tag:'⚡ 快拆轉換', text:'<sup>2</sup>/<sub>5</sub> 等於百分比？（填數字）', ans:'40',    expl:'第一步：<sup>2</sup>/<sub>5</sub> = <sup>4</sup>/<sub>10</sub> = 0.4<br>第二步：化為百分比：<strong class="correct-hl">40</strong>%' },
-  { id:'m-conv-10', mod:'mental', sub:'conv', type:'input', tag:'⚡ 快拆轉換', text:'0.125 等於百分比？（填數字）',                     ans:'12.5',  expl:'小數轉百分比，兩邊乘 100：<br>0.125 × 100 = <strong class="correct-hl">12.5</strong>%' },
+  { id:'m-conv-10', mod:'mental', sub:'conv', type:'input', tag:'⚡ 快拆轉換', text:'0.125 等於百分比？（填數字）',                     ans:'12.5',  expl:'小數轉百分比，乘 100%：<br>0.125 × 100% = <strong class="correct-hl">12.5</strong>%' },
   { id:'m-conv-11', mod:'mental', sub:'conv', type:'input', tag:'⚡ 快拆轉換', text:'<sup>1</sup>/<sub>3</sub> 大約等於百分比？（保留整數）', ans:'33', expl:'第一步：<sup>1</sup>/<sub>3</sub> 化為小數 ≈ 0.333…<br>第二步：化為百分比並取整數：<strong class="correct-hl">33</strong>%' },
   { id:'m-conv-12', mod:'mental', sub:'conv', type:'input', tag:'⚡ 快拆轉換', text:'12.5% 等於分數？（化最簡，格式：a/b）',            ans:'1/8',   expl:'第一步：12.5% = <sup>12.5</sup>/<sub>100</sub><br>第二步：分子分母同乘 2，化走小數：<sup>25</sup>/<sub>200</sub><br>第三步：化簡（同除25）得 <strong class="correct-hl"><sup>1</sup>/<sub>8</sub></strong>' },
 
@@ -1054,7 +1054,7 @@ book6ua1: [
     opts:['0.32','3.2','32','320'], ans:1,
     expl:'步驟①識別：0.125 和 8 是互補因數（0.125×8=1）；步驟②利用交換律，先算：0.125×8=1；步驟③再算：1×3.2 = <strong class="correct-hl">3.2</strong>' },
   { id:'6ua10', text:'估算 6.84 × 4.97 最接近哪個答案？',
-    opts:['28','34','35','42'], ans:2,
+    opts:['28','30','35','42'], ans:2,
     expl:'步驟①估算策略：捨入至整數；步驟②6.84≈7，4.97≈5；步驟③估算：7×5 = <strong class="correct-hl">35</strong>' },
   // 題型④：多步驟應用（例1–4）
   { id:'6u1e13', text:'一個蛋糕重 0.94 kg，一打西餅（12件）共重 0.84 kg，一件西餅比一個蛋糕輕多少 kg？',
@@ -1315,9 +1315,9 @@ book6ub5: [
   { id:'6ubp15', text:'吉祥物得票：熊貓隊長33%，小熊貓妹妹<sup>6</sup>/<sub>25</sub>，刺蝟博士0.43。由少至多排列？',
     opts:['熊貓＜小熊貓＜刺蝟','小熊貓＜熊貓＜刺蝟','刺蝟＜熊貓＜小熊貓','小熊貓＜刺蝟＜熊貓'], ans:1,
     expl:'步驟①統一化小數：<sup>6</sup>/<sub>25</sub>=0.24，33%=0.33，0.43；步驟②由少至多：0.24&lt;0.33&lt;0.43 → <strong class="correct-hl">小熊貓妹妹＜熊貓隊長＜刺蝟博士</strong>' },
-  { id:'6ubp16', text:'同上，哪款吉祥物最有可能當選（得票最多）？',
+  { id:'6ubp16', text:'吉祥物得票：熊貓隊長33%，小熊貓妹妹<sup>6</sup>/<sub>25</sub>，刺蝟博士0.43。哪款最有可能當選（得票最多）？',
     opts:['熊貓隊長（33%）','小熊貓妹妹（<sup>6</sup>/<sub>25</sub>）','刺蝟博士（0.43）','無法判斷'], ans:2,
-    expl:'步驟①從上題知三者化小數：0.43、0.33、0.24；步驟②0.43最大 → <strong class="correct-hl">刺蝟博士</strong>最多票，最有可能當選' },
+    expl:'步驟①三者化小數：刺蝟博士0.43，熊貓隊長0.33，小熊貓妹妹0.24；步驟②0.43最大 → <strong class="correct-hl">刺蝟博士</strong>最多票，最有可能當選' },
   { id:'6ubp17', text:'書法展：楷書佔44%。44% 化為最簡分數是？',
     opts:['<sup>11</sup>/<sub>25</sub>','<sup>22</sup>/<sub>50</sub>','<sup>44</sup>/<sub>100</sub>','<sup>11</sup>/<sub>50</sub>'], ans:0,
     expl:'步驟①44%=<sup>44</sup>/<sub>100</sub>；步驟②求44和100的最大公因數=4；步驟③÷4化最簡 = <strong class="correct-hl"><sup>11</sup>/<sub>25</sub></strong>（<sup>22</sup>/<sub>50</sub>未完全化簡！）' },
@@ -1391,9 +1391,9 @@ book6ub6: [
   { id:'6ubs08', text:'圖形頂點距垂直對稱軸 3 格，另一側對應點距對稱軸幾格？',
     opts:['1格','2格','3格','6格'], ans:2,
     expl:'步驟①對稱性質：對應點與對稱軸的距離相等；步驟②原點距軸3格 → 對應點也距軸 <strong class="correct-hl">3格</strong>（在軸的另一側）' },
-  { id:'6ubs09', text:'正方形紙對摺 2 次後剪去一角，展開後被剪部分是？',
+  { id:'6ubs09', text:'正方形紙對摺 2 次成小正方形，在原來四個角疊在一起的那一角剪去一個小正方形，展開後會怎樣？',
     opts:['中央1個缺口','每個角各有1個方形缺口','只有對角2個缺口','只有1個缺口'], ans:1,
-    expl:'步驟①對摺2次=紙分成4等份；步驟②剪去折疊後的1角=實際剪去4份各1角；步驟③展開後每個角都有缺口 → <strong class="correct-hl">每個角各有1個方形缺口</strong>' },
+    expl:'步驟①對摺2次=紙變成4層，原來的四個角疊在一起；步驟②剪一次=四個角同時各剪去一個小正方形；步驟③展開後每個角都有缺口 → <strong class="correct-hl">每個角各有1個方形缺口</strong>' },
   { id:'6ubs10', text:'5個設計對稱軸條數：A=1，B=2，C=？，D=0，E=4，平均=2條。C有多少條？',
     opts:['1條','2條','3條','5條'], ans:2,
     expl:'步驟①總和=平均×個數=2×5=10；步驟②已知A+B+D+E=1+2+0+4=7；步驟③C=10−7 = <strong class="correct-hl">3條</strong>' },
@@ -1420,7 +1420,7 @@ book6ub7: [
   { id:'6ubv04', text:'長方體盒長20cm、闊10cm、高15cm，容量是多少mL？',
     opts:['2500 mL','3000 mL','3200 mL','4000 mL'], ans:1,
     expl:'步驟①公式：容量 = 長 × 闊 × 高；步驟②代入：20 × 10 × 15 = 3000 cm³；步驟③換算：1 cm³ = 1 mL → <strong class="correct-hl">3000 mL</strong>' },
-  { id:'6ubv05', text:'同上長方體盒，注入1800mL水，水深多少cm？',
+  { id:'6ubv05', text:'長方體盒長20cm、闊10cm、高15cm，注入1800mL水，水深多少cm？',
     opts:['7 cm','8 cm','9 cm','10 cm'], ans:2,
     expl:'步驟①公式：水深 = 水量 ÷ 底面積；步驟②底面積 = 20 × 10 = 200 cm²；步驟③水深 = 1800 ÷ 200 = <strong class="correct-hl">9 cm</strong>' },
   { id:'6ubv06', text:'哪個容器容量最大？A：12×6×8　B：6×9×12　C：正方體邊長8　D：7×10×8',
@@ -1429,7 +1429,7 @@ book6ub7: [
   { id:'6ubv07', text:'膠盒外部20×16×16cm，四邊和底各厚2cm，容量是多少mL？',
     opts:['2304 mL','2560 mL','2688 mL','3072 mL'], ans:2,
     expl:'步驟①求內部尺寸（四邊各厚2cm，兩邊各減）：長=20−2−2=16，闊=16−2−2=12，高=16−2=14（底板只減一次）；步驟②容量 = 16 × 12 × 14 = <strong class="correct-hl">2688 mL</strong>' },
-  { id:'6ubv08', text:'同上膠盒（容量2688mL），注入5120mL水，水會否溢出？',
+  { id:'6ubv08', text:'膠盒容量2688mL，注入5120mL水，水會否溢出？',
     opts:['不會（5120&lt;2688）','會（5120&gt;2688）','不會（5120&lt;3000）','無法判斷'], ans:1,
     expl:'步驟①比較注水量與容量：注水量 5120 mL，容量 2688 mL；步驟②5120 &gt; 2688，超出容量 → <strong class="correct-hl">水會溢出</strong>' },
   { id:'6ubv09', text:'量杯讀數180mL含8粒相同波子，取走6粒後讀數降至120mL，量杯內有多少mL水？',
@@ -1438,7 +1438,7 @@ book6ub7: [
   { id:'6ubv10', text:'量杯初始160mL，放入2粒大鋼珠後214mL，每粒大鋼珠體積多少cm³？',
     opts:['13.5 cm³','22 cm³','27 cm³','54 cm³'], ans:2,
     expl:'步驟①放入2粒鋼珠後水位升高，升高量=鋼珠總體積：214−160=54 mL；步驟②每粒大鋼珠體積 = 54 ÷ 2 = <strong class="correct-hl">27 cm³</strong>' },
-  { id:'6ubv11', text:'另一量杯160mL放5粒小鋼珠後205mL，小鋼珠體積是大鋼珠（27cm³）的幾分之幾？',
+  { id:'6ubv11', text:'量杯有160mL水，放入5粒相同的小鋼珠後升至205mL，每粒小鋼珠體積是大鋼珠（27cm³）的幾分之幾？',
     opts:['<sup>1</sup>/<sub>9</sub>','<sup>1</sup>/<sub>6</sub>','<sup>1</sup>/<sub>3</sub>','<sup>1</sup>/<sub>2</sub>'], ans:2,
     expl:'步驟①5粒小珠總體積：205−160=45 mL；步驟②每粒小珠體積：45÷5=9 cm³；步驟③與大珠(27 cm³)之比：9÷27 = <strong class="correct-hl"><sup>1</sup>/<sub>3</sub></strong>' },
   { id:'6ubv12', text:'水箱長40cm闊15cm，放雲石後水位由3.5cm升至5cm，雲石體積多少cm³？',
@@ -1450,7 +1450,7 @@ book6ub7: [
   { id:'6ubv14', text:'木箱外尺寸30×14×7cm，四邊板厚2cm底板厚2cm，容量多少cm³？',
     opts:['900 cm³','1000 cm³','1300 cm³','1820 cm³'], ans:2,
     expl:'步驟①求內部尺寸（四邊各厚2cm）：長=30−2−2=26，闊=14−2−2=10，高=7−2=5（底板只減一次）；步驟②容量 = 26 × 10 × 5 = <strong class="correct-hl">1300 cm³</strong>' },
-  { id:'6ubv15', text:'同上木箱容量1300cm³，已有700mL水，最少放幾粒64cm³玻璃珠才令水溢出？',
+  { id:'6ubv15', text:'木箱容量1300cm³，已有700mL水，最少放幾粒64cm³玻璃珠才令水溢出？',
     opts:['9粒','10粒','11粒','12粒'], ans:1,
     expl:'步驟①剩餘空間=1300−700=600 cm³；步驟②試驗：600÷64=9餘24，放9粒=9×64=576&lt;600（未溢），放10粒=10×64=640&gt;600（溢出）；步驟③最少放 <strong class="correct-hl">10粒</strong>' },
   { id:'6ubv16', text:'容器25×12×16cm，水半滿（水深8cm），最多放幾個邊長3cm正方體水不溢出？',
@@ -1531,9 +1531,9 @@ book6da3: [
   { id:'6da20', text:'車輪半徑 35 cm，向前滾動 11 m，轉了多少圈？（取 π = <sup>22</sup>/<sub>7</sub>）',
     opts:['3圈','4圈','5圈','6圈'], ans:2,
     expl:'步驟①圓周C=2×<sup>22</sup>/<sub>7</sub>×35=220 cm；步驟②統一單位：11 m=1100 cm；步驟③圈數=1100÷220 = <strong class="correct-hl">5圈</strong>' },
-  { id:'6da21', text:'正方形（邊長 14 cm）四角各加四分之一圓弧，求圖形周界。（取 π = <sup>22</sup>/<sub>7</sub>）',
+  { id:'6da21', text:'在邊長 14 cm 的正方形內，以四個角為圓心各畫一條半徑 7 cm 的四分之一圓弧，求四條弧圍成的圖形的周界。（取 π = <sup>22</sup>/<sub>7</sub>）',
     opts:['44 cm','56 cm','100 cm','144 cm'], ans:0,
-    expl:'步驟①四個¼弧合成一整圓：弧長=π×d=<sup>22</sup>/<sub>7</sub>×14=44 cm；步驟②四個¼圓弧取代正方形四邊，四邊不計入外周；答 = <strong class="correct-hl">44 cm</strong>（周界只有圓弧！）' },
+    expl:'步驟①四個四分之一圓弧合成一個整圓（直徑=7×2=14 cm）：弧長=π×d=<sup>22</sup>/<sub>7</sub>×14=44 cm；步驟②圖形只由四條弧圍成，正方形四邊不計入周界；答 = <strong class="correct-hl">44 cm</strong>（周界只有圓弧！）' },
   { id:'6da22', text:'鐘錶分針長 7 cm，一小時針尖走多少 cm？（取 π = <sup>22</sup>/<sub>7</sub>）',
     opts:['22 cm','36 cm','44 cm','56 cm'], ans:2,
     expl:'步驟①分針一小時轉一整圈；步驟②C=2×π×r=2×<sup>22</sup>/<sub>7</sub>×7；步驟③=2×22 = <strong class="correct-hl">44 cm</strong>（半徑=分針長=7 cm）' },
@@ -1572,7 +1572,7 @@ book6db5: [
     expl:'步驟①展開括號：12p − 4 = 2p + 20；步驟②移項：10p = 24；步驟③p = 24 ÷ 10 = <strong class="correct-hl">2.4</strong>' },
   { id:'6db5-03', text:'解方程：(n − 1.5) ÷ 0.6 = 2<sup>1</sup>/<sub>2</sub>，n = ？',
     opts:['n = 1.5','n = 2.5','n = 3','n = 4'], ans:2,
-    expl:'步驟①將 2½ 化成小數：2.5；步驟②兩邊 ×0.6：n − 1.5 = 2.5 × 0.6 = 1.5；步驟③n = 1.5 + 1.5 = <strong class="correct-hl">3</strong>' },
+    expl:'步驟①將 2<sup>1</sup>/<sub>2</sub> 化成小數：2.5；步驟②兩邊 ×0.6：n − 1.5 = 2.5 × 0.6 = 1.5；步驟③n = 1.5 + 1.5 = <strong class="correct-hl">3</strong>' },
   { id:'6db5-04', text:'如果 F × (36% + 4%) = 2，求 3F − 1 的值。',
     opts:['9','11','14','17'], ans:2,
     expl:'步驟①化簡括號：F × 40% = 2；步驟②解 F：F = 2 ÷ 40% = 5；步驟③代入：3×5 − 1 = <strong class="correct-hl">14</strong>' },
@@ -1675,6 +1675,14 @@ const MOD_XP = {
   book6da1:10, book6da2:10, book6da3:10, book6da4:10,
   book6db5:10, book6db6:10
 };
+/* 入面有幾個單元嘅方塊：進度＝入面所有單元加埋 */
+const HUB_MODS = {
+  pct:     ['pct_a','pct_b','pct_c','pct_d'],
+  book6ua: ['book6ua1','book6ua2','book6ua3'],
+  book6ub: ['book6ub5','book6ub6','book6ub7'],
+  book6da: ['book6da1','book6da2','book6da3','book6da4'],
+  book6db: ['book6db5','book6db6']
+};
 const LV_THRESHOLDS = [0,100,250,450,700,1000,1400,1900,2500,3200,4000];
 
 /* ════════════════════════════════════════════════
@@ -1712,6 +1720,7 @@ function init(){
     showScreen('screen-dashboard');
     updateUI();
     checkStreak();
+    _booted = true;
   }, 2800);
 }
 
@@ -1737,7 +1746,11 @@ function saveState(){
 /* ════════════════════════════════════════════════
    DAILY ACTIVITY TRACKER
    ════════════════════════════════════════════════ */
-let _appOpenTs = Date.now();
+let _booted    = false;                                // 開場動畫完咗未（未載入存檔之前唔好更新連續日數）
+let _appOpenTs = document.hidden ? 0 : Date.now();      // 0＝收埋咗（鎖機／去咗第二個 App），唔計使用時間
+let _hiddenAt  = document.hidden ? Date.now() : 0;
+let _awayLog   = [];                                   // 收埋咗嘅時段，計練習用時要減返
+function _awayMs(from,to){ return _awayLog.reduce((s,[a,b])=>s+Math.max(0,Math.min(b,to)-Math.max(a,from)),0); }
 function _todayKey(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function _fmtHM(ts){ const d=new Date(ts); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
 function getDailyLog(){ try{ return JSON.parse(localStorage.getItem('hinson_daily_log')||'{}'); }catch(e){ return {}; } }
@@ -1745,7 +1758,8 @@ function _saveDailyLog(log){ try{ localStorage.setItem('hinson_daily_log',JSON.s
 function logSession(name, icon, done, correct, startTs){
   const log=getDailyLog(); const k=_todayKey();
   if(!log[k]) log[k]={sessions:[],appMins:0};
-  const mins=Math.max(1,Math.round((Date.now()-(startTs||Date.now()-60000))/60000));
+  const end=Date.now(), start=startTs||end-60000;
+  const mins=Math.max(1,Math.round((end-start-_awayMs(start,end))/60000));
   log[k].sessions.push({name,icon:icon||'📚',done,correct,time:_fmtHM(startTs||Date.now()),mins});
   const keys=Object.keys(log).sort(); if(keys.length>30) delete log[keys[0]];
   _saveDailyLog(log);
@@ -1760,17 +1774,29 @@ function _flushAppTime(){
   _saveDailyLog(log);
   _appOpenTs=Date.now();
 }
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) _flushAppTime(); else _appOpenTs=Date.now(); });
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ _flushAppTime(); _appOpenTs=0; _hiddenAt=Date.now(); return; }
+  _appOpenTs=Date.now();
+  if(_hiddenAt){ _awayLog.push([_hiddenAt,Date.now()]); if(_awayLog.length>50) _awayLog.shift(); _hiddenAt=0; }
+  if(_booted) checkStreak();                           // 過咗半夜先返嚟：更新連續日數同每日獎勵
+});
 window.addEventListener('beforeunload',_flushAppTime);
 setInterval(_flushAppTime, 5*60*1000);
 
 /* ════════════════════════════════════════════════
    SCREEN MANAGEMENT
    ════════════════════════════════════════════════ */
+/* 係成頁（body）捲動，唔係 .screen 自己捲，所以要成頁捲返去最頂 */
+function scrollTopAll(){
+  window.scrollTo(0,0);
+  document.body.scrollTop=0;
+  document.documentElement.scrollTop=0;
+}
 function showScreen(id){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   const el = document.getElementById(id);
-  if(el){ el.classList.add('active'); el.scrollTop=0; }
+  const same = !!el && el.classList.contains('active');   // 同一個畫面重新整理（例如移除一條錯題）：留喺原位
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  if(el){ el.classList.add('active'); if(!same){ el.scrollTop=0; scrollTopAll(); } }
 }
 
 /* ════════════════════════════════════════════════
@@ -1787,20 +1813,27 @@ function updateUI(){
   const lv  = gs.level;
   const cur = gs.xp - LV_THRESHOLDS[Math.min(lv-1, LV_THRESHOLDS.length-1)];
   const need= (LV_THRESHOLDS[Math.min(lv, LV_THRESHOLDS.length-1)] || 9999) - LV_THRESHOLDS[Math.min(lv-1, LV_THRESHOLDS.length-1)];
-  const pct = Math.min(100, Math.round(cur/need*100));
+  const maxed = lv >= LV_THRESHOLDS.length;             // 最高等級：冇下一級
+  const pct = maxed ? 100 : Math.min(100, Math.round(cur/need*100));
   document.getElementById('xp-fill').style.width = pct+'%';
-  document.getElementById('xp-label').textContent = `${gs.xp} XP → Lv.${lv+1}`;
+  document.getElementById('xp-label').textContent = maxed ? `${gs.xp} XP · 最高等級` : `${gs.xp} XP → Lv.${lv+1}`;
 
   // Module progress bars
   Object.keys(QB).forEach(key=>{
     if(key==='custom') return;
     const bar = document.getElementById('pb-'+key);
     if(!bar) return;
-    const p = gs.progress[key];
-    if(!p) return;
+    const p = gs.progress[key]||{done:0};               // 冇做過（或者啱啱清除咗資料）＝0
     const total = QB[key].length;
     const pct = total>0 ? Math.round(p.done/total*100) : 0;
     bar.style.width = pct+'%';
+  });
+  Object.keys(HUB_MODS).forEach(hub=>{
+    const bar = document.getElementById('pb-hub-'+hub);
+    if(!bar) return;
+    let done=0, total=0;
+    HUB_MODS[hub].forEach(k=>{ const n=QB[k].length, p=gs.progress[k]||{done:0}; total+=n; done+=Math.min(p.done,n); });
+    bar.style.width = (total>0 ? Math.round(done/total*100) : 0)+'%';
   });
 
   // Daily button
@@ -1860,7 +1893,8 @@ function launchModule(key){
   } else if(key === 'tsa'){
     pool = shuffle([...QB.tsa, ...QB.custom.filter(q=>q.mod==='tsa')]).slice(0, 10);
   } else {
-    const raw = [...(QB[key]||[]), ...QB.custom.filter(q=>q.mod===key)];
+    // 家長加嘅「百分率」自訂題（mod:'percent'）放喺百份數④混合題
+    const raw = [...(QB[key]||[]), ...QB.custom.filter(q=>q.mod===key || (key==='pct_d' && q.mod==='percent'))];
     // Adaptive mode: QB has cat fields → pick 1 from each cat + 1 extra
     if(raw.length > 0 && raw[0].cat){
       const cats = [...new Set(raw.map(q=>q.cat))];
@@ -1966,14 +2000,21 @@ function renderQuestion(){
   // Timer
   if(qs.timerMode === 1) startTimer(45);
   else if(qs.timerMode === 2) startTimer(30);
+
+  scrollTopAll();
 }
 
 /* ════════════════════════════════════════════════
    ANSWER CHECKING
    ════════════════════════════════════════════════ */
+/* 全形數字／標點（iPad 中文鍵盤）當半形計；1,000 嘅千位逗號唔計 */
+function normAnswer(s){
+  return String(s).replace(/[！-～]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/。/g,'.').replace(/\s*\/\s*/g,'/').replace(/(\d),(?=\d{3}(?!\d))/g,'$1').trim();
+}
 function isAnswerCorrect(input, expected){
-  const inp = String(input).trim();
-  const exp = String(expected).trim();
+  const inp = normAnswer(input);
+  const exp = normAnswer(expected);
   const stripPct = s => s.replace(/%/g,'').trim();
   const i = stripPct(inp), e = stripPct(exp);
   const fracRe = /^(\d+)\/(\d+)$/;
@@ -2007,6 +2048,8 @@ function checkAnswer(idx){
       if(i === q.ans) btn.classList.add('correct');
       else if(i === idx && !isCorrect) btn.classList.add('wrong');
     });
+  } else {
+    document.getElementById('fill-section').classList.add('hidden');   // 跳過／夠鐘都要收起輸入格
   }
 
   // Result banner
@@ -2100,6 +2143,12 @@ function submitFill(){
 
   const q = qs.questions[qs.idx];
   const correct = isAnswerCorrect(val, q.ans);
+  // 題目要求寫分數／化最簡：數值啱但寫法未啱，提示再改（唔當錯，亦唔當啱）
+  if(correct && /^\d+\/\d+$/.test(q.ans)){
+    const m = /^(\d+)\/(\d+)$/.exec(normAnswer(val));
+    if(!m){ alert('數值正確，但這題要寫成分數（格式：a/b），再試一次！'); return; }
+    if(/最簡/.test(q.text) && gcd(+m[1],+m[2])>1){ alert('數值正確，但未化至最簡，再約分一次！'); return; }
+  }
   document.getElementById('fill-section').classList.add('hidden');
   checkAnswer(correct ? 'correct' : 'wrong');
 }
@@ -2118,6 +2167,8 @@ function advanceQ(){
 }
 
 function endQuiz(){
+  if(qs.ended) return;                                  // 已經結算過（例如完成後再撳 Enter）：唔好重複加分
+  qs.ended = true;
   stopTimer();
   logSession(MOD_NAMES[qs.mod]||qs.mod, MOD_ICONS[qs.mod]||'📚', qs.questions.length, qs.sessionCorrect, qs.startTs);
   addXP(qs.sessionXP);
@@ -2167,7 +2218,7 @@ function cycleTimer(){
   qs.timerMode = (qs.timerMode + 1) % 3;
   const btn = document.getElementById('timer-toggle-btn');
   const wrap= document.getElementById('timer-wrap');
-  if(qs.timerMode===0){ btn.textContent='⏱ 關'; wrap.classList.add('hidden'); stopTimer(); }
+  if(qs.timerMode===0){ btn.textContent='⏱ 關'; wrap.classList.add('hidden'); stopTimer(); qs.timerLeft=0; }
   else if(qs.timerMode===1){ btn.textContent='⏱ 45s'; wrap.classList.remove('hidden'); if(qs.answered===false) startTimer(45); }
   else { btn.textContent='⏱ 30s'; wrap.classList.remove('hidden'); if(qs.answered===false) startTimer(30); }
   // keep global setting in sync
@@ -2205,6 +2256,8 @@ function startTimer(secs){
 
 function stopTimer(){
   if(qs.timerInterval){ clearInterval(qs.timerInterval); qs.timerInterval=null; }
+  const f=document.getElementById('timer-fill'), w=getComputedStyle(f).width;   // 計時條停喺而家嘅位置
+  f.style.transition='none'; f.style.width=w;
 }
 
 /* ════════════════════════════════════════════════
@@ -2240,7 +2293,7 @@ function claimDaily(){
    ════════════════════════════════════════════════ */
 function confirmExitQuiz(){
   if(qs.answered && qs.idx >= qs.questions.length-1){
-    doExitQuiz(); return;
+    endQuiz(); return;                                  // 全部答完先撳返回：照結算，XP 同貝殼唔會唔見
   }
   openModal('modal-confirm-exit');
 }
@@ -2262,10 +2315,11 @@ function openSettingsModal(){
 }
 function applySettings(){
   const n = document.getElementById('name-input').value.trim();
+  const np = document.getElementById('new-pin-input').value.trim();
+  if(np && !/^\d{4}$/.test(np)){ alert('家長密碼要是 4 位數字，請再輸入。'); return; }
   if(n) gs.name = n;
   gs.sfx = document.getElementById('sfx-check').checked;
-  const np = document.getElementById('new-pin-input').value.trim();
-  if(np && /^\d{4}$/.test(np)) gs.pin = np;
+  if(np) gs.pin = np;
   saveState();
   closeModal('modal-settings');
   updateUI();
@@ -2276,6 +2330,7 @@ function applySettings(){
    ════════════════════════════════════════════════ */
 function openParentPin(){
   document.getElementById('pin-input').value='';
+  document.getElementById('pin-input').placeholder='● ● ● ●';
   openModal('modal-parent-pin');
 }
 function verifyPin(){
@@ -2316,6 +2371,7 @@ function renderParentReport(){
     if(key==='custom') return;
     const p = gs.progress[key]||{done:0,correct:0};
     const total = QB[key].length;
+    if(!total && !p.done) return;                       // 未有題目又未做過：唔使列
     const pct   = total>0?Math.round(p.done/total*100):0;
     const a     = p.done>0?Math.round(p.correct/p.done*100):0;
     rows += `<div class="report-mod-row">
@@ -2383,6 +2439,7 @@ function showReport(){
     if(key==='custom') return;
     const p = gs.progress[key]||{done:0,correct:0};
     const total = QB[key].length;
+    if(!total && !p.done) return;                       // 未有題目又未做過：唔使列
     const pct   = total>0?Math.round(p.done/total*100):0;
     const a     = p.done>0?Math.round(p.correct/p.done*100):0;
     rows += `<div class="report-mod-row">
@@ -2410,20 +2467,29 @@ function showReport(){
 /* ════════════════════════════════════════════════
    WRONG QUESTIONS
    ════════════════════════════════════════════════ */
+/* 錯題只存咗題目嗰句；喺題庫搵返同一條，補返前面嗰段資料，題目改正過亦會跟新（搵唔到先用存低嗰份） */
+function wrongView(w){
+  const src = [...(QB[w.mod]||[]), ...QB.custom].find(q=>q.id===w.id);
+  const v = src ? { ctx:src.context||'', q:src.text, ans:src.type==='input'?src.ans:src.opts[src.ans], expl:src.expl||'' }
+                : { ctx:'', q:w.q, ans:w.ans, expl:w.expl||'' };
+  v.ans = String(v.ans).replace(/^(\d+)\/(\d+)$/,'<sup>$1</sup>/<sub>$2</sub>');   // 填寫題嘅分數答案都用直式
+  return v;
+}
+
 function showWrongList(){
   const body = document.getElementById('wrong-body');
   document.getElementById('wrong-clear-btn').style.visibility = gs.wrongQ.length ? 'visible' : 'hidden';
   if(!gs.wrongQ.length){
     body.innerHTML = '<div class="wrong-empty">🐠 暫無錯題！繼續加油！</div>';
   } else {
-    body.innerHTML = gs.wrongQ.map((w,i)=>`
+    body.innerHTML = gs.wrongQ.map((w,i)=>{ const v=wrongView(w); return `
       <div class="wrong-card">
-        <div class="wrong-card-q">${MOD_ICONS[w.mod]||''} ${renderFrac(w.q)}</div>
-        <div class="wrong-card-a">✅ 正確答案：${renderFrac(w.ans)}</div>
-        <div class="wrong-card-expl">${renderFrac(w.expl||'')}</div>
+        <div class="wrong-card-q">${MOD_ICONS[w.mod]||''} ${v.ctx?renderFrac(v.ctx)+'<br>':''}${renderFrac(v.q)}</div>
+        <div class="wrong-card-a">✅ 正確答案：${renderFrac(v.ans)}</div>
+        <div class="wrong-card-expl">${renderFrac(formatExpl(v.expl))}</div>
         <button class="wrong-card-del" onclick="removeWrong(${i})">✕ 移除此題</button>
       </div>
-    `).join('');
+    `; }).join('');
   }
   showScreen('screen-wrong');
 }
@@ -2454,7 +2520,7 @@ function renderCQB(){
   }
   list.innerHTML = QB.custom.map((q,i)=>`
     <div class="cqb-item">
-      <div class="cqb-item-text">[${MOD_ICONS[q.mod]||''}${q.mod}] ${q.text}</div>
+      <div class="cqb-item-text">[${MOD_ICONS[q.mod]||''}${q.mod}] ${renderFrac(q.text)}</div>
       <div class="cqb-item-actions">
         <button class="cqb-del-btn" onclick="deleteCustomQ(${i})">🗑️</button>
       </div>
@@ -2512,7 +2578,9 @@ function doResetData(){
   QB.custom = [];
   // 太空數學特訓（進度＋金幣）同獎品扭蛋機（獎品池／費用／記錄）一齊清
   try{ if(window.SG && typeof SG.reset==='function') SG.reset(); if(window.GACHA && typeof GACHA.reset==='function') GACHA.reset(); }catch(e){}
-  saveState();
+  try{ localStorage.removeItem('hinson_daily_log'); }catch(e){}   // 每日練習記錄
+  if(_appOpenTs) _appOpenTs = Date.now();
+  checkStreak();                                        // 由第 1 日重新計（入面會順便儲存）
   closeModal('modal-confirm-clear');
   closeModal('modal-settings');
   updateUI();
@@ -2542,6 +2610,7 @@ function getAudioCtx(){
 function playBeep(freq, dur, type){
   try{
     const ctx = getAudioCtx(); if(!ctx) return;
+    if(ctx.state!=='running' && ctx.resume){ const r=ctx.resume(); if(r && r.catch) r.catch(()=>{}); }   // iPad 鎖過機／有來電之後會停咗
     const osc = ctx.createOscillator();
     const gain= ctx.createGain();
     osc.connect(gain); gain.connect(ctx.destination);
@@ -2619,6 +2688,8 @@ function renderFrac(html){
   return html.replace(/<sup>([^<]+)<\/sup>\/<sub>([^<]+)<\/sub>/g,
     '<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
 }
+
+function gcd(a,b){ return b ? gcd(b, a%b) : a; }
 
 function shuffle(arr){
   const a = [...arr];

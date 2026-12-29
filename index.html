@@ -14,17 +14,39 @@
 <link rel="stylesheet" href="gacha.css?v=1">
 <link rel="stylesheet" href="mistakes.css?v=2">
 <script>
+  /* 自動更新：網站有新版就重新載入一次。
+     只會喺主頁、冇開住任何視窗嘅時候先載入，唔會打斷玩緊嘅關；斷網、網站出錯、要登入嘅 WiFi 頁都當冇事。 */
   (function(){
-    let _lrh=null;
-    setInterval(async()=>{
+    const TITLE='<title>HINSON 數學深海王國</title>', LAST='hinson_last_auto_reload';
+    let base=null, pending=false, checkedAt=0;
+    // 呢版用緊邊啲檔案（檔名＋?v=）
+    const files=doc=>[...doc.querySelectorAll('script[src],link[rel="stylesheet"]')].map(e=>e.getAttribute('src')||e.getAttribute('href')).filter(u=>u.includes('?v=')).join('|');
+    const idle=()=>{ const h=document.getElementById('screen-dashboard'); return !!h && h.classList.contains('active') && !document.querySelector('.overlay:not(.hidden)'); };
+    function apply(){
+      if(!pending || document.hidden || !idle()) return;
+      try{
+        if(Math.abs(Date.now()-(+sessionStorage.getItem(LAST)||0)) < 10*60*1000) return;   // 啱啱先載入過（網站可能未更新完）：等 10 分鐘，唔好不停重載
+        sessionStorage.setItem(LAST, Date.now());
+      }catch(e){ return; }
+      location.reload();
+    }
+    async function check(){
+      if(document.hidden || Math.abs(Date.now()-checkedAt)<20000) return;
+      checkedAt=Date.now();
       try{
         const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});
+        if(!r.ok) return;
         const t=await r.text();
-        const h=t.length+'|'+t.slice(0,120);
-        if(_lrh!==null&&_lrh!==h)location.reload();
-        _lrh=h;
+        if(!t.includes(TITLE)) return;
+        if(base===null && files(new DOMParser().parseFromString(t,'text/html'))===files(document)) base=t;
+        pending = t!==base;
+        apply();
       }catch(e){}
-    },5000);
+    }
+    setTimeout(check,5000);
+    setInterval(check,60000);
+    setInterval(apply,3000);
+    document.addEventListener('visibilitychange',check);
   })();
 </script>
 </head>
@@ -129,7 +151,7 @@
       <div class="mc-icon">💯</div>
       <div class="mc-name">百份數</div>
       <div class="mc-xp">4 個專題 ›</div>
-      <div class="mc-bar"><div class="mc-bar-fill" style="width:0%"></div></div>
+      <div class="mc-bar"><div class="mc-bar-fill" id="pb-hub-pct"></div></div>
     </button>
     <button class="mod-card mc-orange" onclick="launchModule('ratio')">
       <div class="mc-icon">⚖️</div>
@@ -184,30 +206,30 @@
       <div class="mc-icon">📗</div>
       <div class="mc-name">新思維 6上A</div>
       <div class="mc-xp">3 個單元 ›</div>
-      <div class="mc-bar"><div class="mc-bar-fill" style="width:0%"></div></div>
+      <div class="mc-bar"><div class="mc-bar-fill" id="pb-hub-book6ua"></div></div>
     </button>
     <button class="mod-card mc-terr" onclick="showScreen('screen-book6ub')">
       <div class="mc-icon">📙</div>
       <div class="mc-name">新思維 6上B</div>
       <div class="mc-xp">3 個單元 ›</div>
-      <div class="mc-bar"><div class="mc-bar-fill" style="width:0%"></div></div>
+      <div class="mc-bar"><div class="mc-bar-fill" id="pb-hub-book6ub"></div></div>
     </button>
     <button class="mod-card mc-navy" onclick="showScreen('screen-book6da')">
       <div class="mc-icon">📘</div>
       <div class="mc-name">新思維 6下A</div>
       <div class="mc-xp">4 個單元 ›</div>
-      <div class="mc-bar"><div class="mc-bar-fill" style="width:0%"></div></div>
+      <div class="mc-bar"><div class="mc-bar-fill" id="pb-hub-book6da"></div></div>
     </button>
     <button class="mod-card mc-berry" onclick="showScreen('screen-book6db')">
       <div class="mc-icon">📕</div>
       <div class="mc-name">新思維 6下B</div>
       <div class="mc-xp">2 個單元 ›</div>
-      <div class="mc-bar"><div class="mc-bar-fill" style="width:0%"></div></div>
+      <div class="mc-bar"><div class="mc-bar-fill" id="pb-hub-book6db"></div></div>
     </button>
     <button class="mod-card mc-dark" onclick="launchModule('wrong')">
       <div class="mc-icon">🦀</div>
       <div class="mc-name">錯題重溫礁</div>
-      <div class="mc-xp">+12 XP / 題</div>
+      <div class="mc-xp">查看答錯的題目</div>
       <div class="mc-bar"><div class="mc-bar-fill" id="pb-wrong"></div></div>
     </button>
     <button class="mod-card mc-teal" onclick="showReport()">
@@ -954,10 +976,10 @@ window.addEventListener('error', function(e){
   if(el){ el.style.color='red'; el.style.fontSize='0.75rem'; el.textContent='錯誤 行'+e.lineno+'：'+e.message+' ['+( e.filename||'').split('/').pop()+']'; }
 }, true);
 </script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 <script src="arcade.js?v=1"></script>
-<script src="mistakes.js?v=2"></script>
-<script src="space.js?v=12"></script>
+<script src="mistakes.js?v=3"></script>
+<script src="space.js?v=13"></script>
 <script src="gacha.js?v=1"></script>
 <script>
 (function(){

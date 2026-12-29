@@ -1620,6 +1620,7 @@ function startLevel(id){
   state.level=id; state.qs=buildLevel(id); state.idx=0;
   state.correct=0; state.combo=0; state.bestCombo=0; state.score=0;
   state.log=[]; state.timeDone=0; state.newBadges=[];
+  state.timesTotal=0; state.timesOk=0;                            // 「九因歌全對」逐關計，唔好連埋之前嗰關嘅錯題
   state.startTs=Date.now(); state.screen='quiz';
   const L=LEVELS[id];
   $('sg-scene-wrap').innerHTML=sceneHtml(L);

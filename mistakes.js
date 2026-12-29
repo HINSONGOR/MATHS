@@ -544,8 +544,11 @@ function oldWrong(){
         order.push(m);
       }
       /* 有啲題目前面有一段資料（context），錯題冇存到，喺題庫搵返，唔係就睇唔明條題 */
-      const src=(typeof QB!=='undefined' && Array.isArray(QB[m])) ? QB[m].find(x=>x && x.id===w.id) : null;
-      out[m].items.push({q:cut(plain((src && src.context ? src.context+' ' : '')+w.q),200), a:cut(plain(w.ans),60)});
+      const src=(typeof QB!=='undefined') ? [].concat(QB[m]||[], QB.custom||[]).find(x=>x && x.id===w.id) : null;
+      /* 題庫之後改正過嘅題目，用返而家嘅題目同答案；搵唔到先用當時存低嗰份 */
+      const q=src ? (src.context ? src.context+' ' : '')+src.text : w.q;
+      const a=src ? (src.type==='input' || !src.opts ? src.ans : src.opts[src.ans]) : w.ans;
+      out[m].items.push({q:cut(plain(q),200), a:cut(plain(a),60)});
     });
     return {total:list.length, mods:order.map(m=>out[m])};
   }catch(e){ return {total:0, mods:[]}; }
