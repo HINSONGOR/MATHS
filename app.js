@@ -330,12 +330,12 @@ algebra: [
   { id:'alg15', text:'設 y = 3x − 5，x = 4，y = ?',
     opts:['5','6','7','8'], ans:2,
     expl:'第一步：代入 x = 4：<br>y = 3 × 4 − 5<br>第二步：先乘後減：<br>y = 12 − 5 = <strong class="correct-hl">7</strong>' },
-  { id:'alg16', text:'解方程：5 − 2x = 11',
-    opts:['x = −3','x = −2','x = 3','x = 8'], ans:0,
-    expl:'第一步：將 5 移到右邊（兩邊減 5）：<br>−2x = 11 − 5 = 6<br>第二步：兩邊除以 −2：<br>x = 6 ÷ (−2) = <strong class="correct-hl">−3</strong>' },
-  { id:'alg17', text:'a = 5，b = −2，a² + 3b = ?',
+  { id:'alg16', text:'解方程：11 − 2x = 5',
+    opts:['x = 3','x = 4','x = 6','x = 8'], ans:0,
+    expl:'第一步：兩邊加 2x：<br>11 = 5 + 2x<br>第二步：兩邊減 5：<br>2x = 11 − 5 = 6<br>第三步：兩邊除以 2：<br>x = 6 ÷ 2 = <strong class="correct-hl">3</strong>' },
+  { id:'alg17', text:'a = 5，b = 2，a² − 3b = ?',
     opts:['19','22','25','31'], ans:0,
-    expl:'第一步：代入 a = 5：a² = 5² = 25<br>第二步：代入 b = −2：3b = 3 × (−2) = −6<br>第三步：相加：<br>a² + 3b = 25 + (−6) = 25 − 6 = <strong class="correct-hl">19</strong>' },
+    expl:'第一步：代入 a = 5：a² = 5 × 5 = 25<br>第二步：代入 b = 2：3b = 3 × 2 = 6<br>第三步：相減：<br>a² − 3b = 25 − 6 = <strong class="correct-hl">19</strong>' },
   { id:'alg18', text:'一個數比它的 3 倍少 10，這個數是？',
     opts:['4','5','6','7'], ans:1,
     expl:'第一步：設這個數為 x，「它的 3 倍」是 3x，「比 3x 少 10」即 3x − 10：<br>方程：x = 3x − 10<br>第二步：將 x 項移到右邊（兩邊減 x）：<br>0 = 3x − x − 10 = 2x − 10<br>即 2x = 10<br>第三步：兩邊除以 2：<br>x = <strong class="correct-hl">5</strong>' },
@@ -1220,9 +1220,9 @@ book6ua3: [
   { id:'6u3e08', text:'3 次測驗的平均分要達 60 分，前兩次分別得 55 分和 48 分，第三次至少要得多少分？',
     opts:['67分','72分','77分','82分'], ans:2,
     expl:'步驟①需要的總分：60×3=180 分；步驟②前兩次之和：55+48=103 分；步驟③第三次最少：180−103 = <strong class="correct-hl">77 分</strong>' },
-  { id:'6u3e09', text:'4 個數的平均數是 12，其中一個數是 50，其餘三個數的平均是多少？',
-    opts:['−<sup>2</sup>/<sub>3</sub>','<sup>2</sup>/<sub>3</sub>','−2','2'], ans:0,
-    expl:'步驟①四數總和：12×4=48；步驟②其餘三個和：48−50=−2（結果是負數！）；步驟③三個數的平均：−2÷3 = <strong class="correct-hl">−<sup>2</sup>/<sub>3</sub></strong>（負數代表三個數合計比 0 還小）' },
+  { id:'6u3e09', text:'4 個數的平均數是 12，其中一個數是 18，其餘三個數的平均數是多少？',
+    opts:['7.5','10','12','30'], ans:1,
+    expl:'步驟①四個數的總和：12×4=48；步驟②其餘三個數的總和：48−18=30；步驟③其餘三個數的平均數：30÷3 = <strong class="correct-hl">10</strong>' },
   // 練習題 Q16
   { id:'6ua21', text:'5 個數的平均數是 7，這 5 個數的總和是多少？',
     opts:['25','30','35','40'], ans:2,
@@ -2673,11 +2673,11 @@ function formatExpl(s){
   const cirs = ['①','②','③','④','⑤','⑥'];
   // ；步驟② → <br>第二步：  (steps 2+)
   cirs.forEach((c, i) => {
-    s = s.replace(new RegExp('；步驟' + c, 'g'), '<br>第' + nums[i] + '步：');
+    s = s.replace(new RegExp('；步驟' + c + '：?', 'g'), '<br>第' + nums[i] + '步：');
   });
   // 步驟① (at start, no leading ；) → 第一步：
   cirs.forEach((c, i) => {
-    s = s.replace(new RegExp('步驟' + c, 'g'), '第' + nums[i] + '步：');
+    s = s.replace(new RegExp('步驟' + c + '：?', 'g'), '第' + nums[i] + '步：');
   });
   return s;
 }
