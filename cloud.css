@@ -17,12 +17,17 @@
 .entry-pw:focus { border-color: var(--teal); }
 .entry-btn { width: 220px; }
 .entry-btn:disabled { opacity: 0.6; }
+.entry-pw.four, .entry-btn.four { width: 180px; }        /* 4 位登入密碼：闊度同中文平台一樣 */
+.entry-pw.four { letter-spacing: 8px; }
+.entry-pw.shake { animation: cloudShake 0.4s ease; }
+@keyframes cloudShake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
 .entry-err { min-height: 1.4em; margin-top: 12px; color: #ff9a9a; font-size: 0.9rem; line-height: 1.5; }
 .entry-link {
   display: block; margin: 14px auto 0; background: none; border: none; padding: 8px;
   color: rgba(255,255,255,0.55); font-size: 0.85rem; text-decoration: underline; cursor: pointer;
 }
 .entry-link.in { display: inline; margin: 0; padding: 2px 4px; }
+.entry-link.low { margin-top: 4px; color: rgba(255,255,255,0.4); font-size: 0.78rem; }
 .entry-old {
   max-width: 440px; margin: -12px 0 24px; padding: 12px 16px; border-radius: 14px;
   background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.4);
@@ -88,4 +93,5 @@
 .pl-act { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .pl-del { border-color: rgba(255,80,80,0.35); color: #ffb3b3; }
 .pl-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-top { padding-top: 10px; border-top: 1px solid var(--border); }
 .pl-note { margin-top: 10px; font-size: 0.78rem; line-height: 1.6; color: var(--text-dim); }

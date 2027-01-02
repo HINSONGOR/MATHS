@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    登入＋雲端記錄（Firebase）
-   • 入口跟「中文冒險王國」：選擇你的冒險者 → 撳頭像入去。每部機第一次要入一次密碼（入咗先見到啲名），之後唔使再入
+   • 入口跟「中文冒險王國」：選擇你的冒險者 → 撳頭像 → 4 位登入密碼 → 入去。每部機第一次要家長入一次雲端密碼（入咗先見到啲名）
    • 每個玩家一份記錄：Firestore  maths/{玩家 id}/data/{gs,custom,log,space,seen,gacha,mistakes,best,aname}
      名單同家長密碼：maths/family；遊戲排行榜（全家共用）：maths/family/data/lb
    • app.js、space.js、gacha.js、mistakes.js、arcade.js 照舊讀寫 localStorage，唔使知有雲端。

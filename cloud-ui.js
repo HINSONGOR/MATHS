@@ -1,7 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════
    登入畫面＋揀人＋家長專區「👥 玩家」（同步核心喺 cloud.js）
-   • 入口跟「中文冒險王國」：選擇你的冒險者，撳頭像入去；「＋ 新增玩家」要家長密碼
-   • 每部機第一次要入一次登入密碼，入咗先見到啲名；之後唔使再入
+   • 入口跟「中文冒險王國」：選擇你的冒險者 → 撳頭像 → 入 4 位登入密碼 → 入去；「＋ 新增玩家」要家長密碼
+   • 三個密碼：雲端密碼（Firebase 帳號，每部機第一次由家長入一次，入咗先見到啲名）、
+     登入密碼（4 位，全家共用，預設 1234）、家長密碼（4 位，全家共用）。後面兩個只係擋小朋友，真正守門嘅係雲端密碼
    • 網絡部分直接用 Firebase 嘅 REST（Authentication＋Firestore），唔使載入任何外來程式
    • app.js 只會叫 CLOUD.start / quick / paint / renderParent / pinChanged / afterReset
    ═══════════════════════════════════════════════════════════════ */
@@ -148,7 +149,8 @@ function cleanFam(o){
   o = o || {};
   const seen = {}, ps = (Array.isArray(o.players) ? o.players : []).filter(p => p && /^p[a-z0-9]{4,20}$/.test(p.id) && !seen[p.id] && (seen[p.id] = 1))
     .map(p => ({ id:p.id, name:cutName(p.name) || '玩家', av: AV.includes(p.av) ? p.av : '🧒' }));
-  return { players:ps, pin: /^\d{4}$/.test(o.pin) ? o.pin : '' };
+  const four = v => /^\d{4}$/.test(v) ? v : '';
+  return { players:ps, pin:four(o.pin), app:four(o.app) };
 }
 let fam = cleanFam(obj(get(FAM))), famOk = false;
 function keepFam(x){ fam = cleanFam(x); try{ set(FAM, JSON.stringify(fam)); }catch(e){} }
@@ -167,6 +169,8 @@ async function editFam(fn){
   throw C.fail('busy');
 }
 const player = id => fam.players.find(p => p.id === id) || null;
+/* 揀完頭像要入嘅登入密碼（4 位）全家共用；未改過就同中文平台一樣係 1234 */
+const appPin = () => fam.app || '1234';
 /* 家長密碼（4 位）全家共用 */
 function famPin(){
   const o = obj(get(OLD)), pin = s => { const g = obj(s); return g && /^\d{4}$/.test(g.pin) ? g.pin : ''; };
@@ -344,7 +348,7 @@ async function backup(){
 }
 
 /* ───────── 7. 畫面 ───────── */
-const WHY = { net:'連唔到網絡，請再試一次。', pw:'密碼錯誤，請重試。', many:'試得太多次，請等幾分鐘再試。', auth:'要重新入一次密碼。', denied:'Firebase 嘅保安規則未設定好。', setup:'Firebase 未設定好。', quota:'今日雲端用量已滿，聽日會自動補傳。', full:'部機儲存空間唔夠。', weak:'密碼太短，最少要 6 個字。', busy:'第二部機啱啱改緊，請再試一次。', moved:'另一個視窗轉咗玩家，請重新整理。' };
+const WHY = { net:'連唔到網絡，請再試一次。', pw:'密碼錯誤，請重試。', many:'試得太多次，請等幾分鐘再試。', auth:'要重新入一次雲端密碼。', denied:'Firebase 嘅保安規則未設定好。', setup:'Firebase 未設定好。', quota:'今日雲端用量已滿，聽日會自動補傳。', full:'部機儲存空間唔夠。', weak:'密碼太短，最少要 6 個字。', busy:'第二部機啱啱改緊，請再試一次。', moved:'另一個視窗轉咗玩家，請重新整理。' };
 const why = e => WHY[e && e.kind] || (/quota/i.test(e && e.name || '') ? WHY.full : '出錯：' + (e && e.message || e));
 const bg = '<div class="ocean-bg-load"><div class="light-ray lr1"></div><div class="light-ray lr2"></div><div class="light-ray lr3"></div></div>';
 let busy = '', addId = '', editId = '', pinOkAt = 0, pinThen = null, askThen = null;
@@ -357,7 +361,7 @@ function mount(){
       <div class="entry-ic">🌊</div>
       <h1 class="game-main-title">數學深海王國</h1>
       <p class="entry-sub" id="cl-sub"></p>
-      <input id="cl-pw" class="entry-pw" type="password" maxlength="40" autocomplete="current-password" placeholder="● ● ● ● ● ●" aria-label="登入密碼">
+      <input id="cl-pw" class="entry-pw" type="password" maxlength="40" autocomplete="current-password" placeholder="● ● ● ● ● ●" aria-label="雲端密碼">
       <button type="submit" class="big-btn green-btn entry-btn" id="cl-go">進入 →</button>
       <p class="entry-err" id="cl-err" role="alert"></p>
       <button type="button" class="entry-link" id="cl-skip"></button>
@@ -372,6 +376,18 @@ function mount(){
       <div id="cp-grid" class="player-grid"></div>
       <p class="entry-err" id="cp-err" role="alert"></p>
     </div>
+  </div>
+  <div id="screen-cloud-gate" class="screen entry">${bg}
+    <form class="entry-in" id="cg-form" autocomplete="off">
+      <div class="entry-ic">🌊</div>
+      <h1 class="game-main-title">數學深海王國</h1>
+      <p class="entry-sub" id="cg-sub"></p>
+      <input id="cg-in" class="entry-pw four" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="● ● ● ●" aria-label="登入密碼（4 位數字）">
+      <button type="submit" class="big-btn green-btn entry-btn four" id="cg-go">進入 →</button>
+      <p class="entry-err" id="cg-err" role="alert"></p>
+      <button type="button" class="entry-link" id="cg-back">← 返回選擇</button>
+      <button type="button" class="entry-link low" id="cg-forgot">唔記得密碼（家長用）</button>
+    </form>
   </div>
   <div class="overlay hidden" id="modal-cloud-pin"><form class="modal-box" id="cpin-form">
     <button type="button" class="modal-x" data-close="modal-cloud-pin">✕</button>
@@ -395,18 +411,32 @@ function mount(){
   </div></div>
   <div class="overlay hidden" id="modal-cloud-pw"><form class="modal-box" id="cw-form" autocomplete="off">
     <button type="button" class="modal-x" data-close="modal-cloud-pw">✕</button>
-    <h2 class="modal-title">🔑 更改登入密碼</h2><p class="modal-hint">改完之後，其他裝置要用新密碼再登入一次</p>
+    <h2 class="modal-title">☁️ 更改雲端密碼</h2><p class="modal-hint">改完之後，其他裝置要用新密碼再登入一次</p>
     <input id="cw-old" class="set-input cw-in" type="password" maxlength="40" autocomplete="current-password" placeholder="而家嘅密碼" aria-label="而家嘅密碼">
     <input id="cw-new" class="set-input cw-in" type="password" maxlength="40" autocomplete="new-password" placeholder="新密碼（最少 6 個字）" aria-label="新密碼">
     <input id="cw-two" class="set-input cw-in" type="password" maxlength="40" autocomplete="new-password" placeholder="再輸入一次新密碼" aria-label="再輸入一次新密碼">
     <p class="entry-err" id="cw-err" role="alert"></p>
     <button type="submit" class="big-btn green-btn" id="cw-go">✓ 儲存</button>
+  </form></div>
+  <div class="overlay hidden" id="modal-cloud-app"><form class="modal-box" id="ap-form" autocomplete="off">
+    <button type="button" class="modal-x" data-close="modal-cloud-app">✕</button>
+    <h2 class="modal-title">🔒 更改登入密碼</h2><p class="modal-hint">揀完頭像要入嘅 4 位數字，全家共用</p>
+    <input id="ap-new" class="pin-box" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="● ● ● ●" aria-label="新登入密碼（4 位數字）">
+    <p class="modal-hint">再輸入一次</p>
+    <input id="ap-two" class="pin-box" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="● ● ● ●" aria-label="再輸入一次新登入密碼">
+    <p class="entry-err" id="ap-err" role="alert"></p>
+    <button type="submit" class="big-btn green-btn" id="ap-go">✓ 儲存</button>
   </form></div>`;
   doc.body.appendChild(h);
   h.addEventListener('click', e => { const b = e.target.closest('[data-close]'); if(b) hide(b.dataset.close); });
   $('cl-form').addEventListener('submit', e => { e.preventDefault(); doLogin(); });
   $('cl-skip').addEventListener('click', () => { if(frozen) return quickReload(); begin(); });
-  $('cp-grid').addEventListener('click', e => { const b = e.target.closest('[data-pid],[data-add]'); if(!b || busy) return; b.dataset.add ? askPin('➕ 新增玩家', () => openEdit('')) : choose(b.dataset.pid); });
+  $('cp-grid').addEventListener('click', e => { const b = e.target.closest('[data-pid],[data-add]'); if(!b || busy) return; b.dataset.add ? askPin('➕ 新增玩家', () => openEdit('')) : gate(b.dataset.pid); });
+  $('cg-form').addEventListener('submit', e => { e.preventDefault(); passGate(); });
+  $('cg-in').addEventListener('input', () => { $('cg-err').textContent = ''; });
+  $('cg-back').addEventListener('click', () => showPick());
+  $('cg-forgot').addEventListener('click', () => { pinOkAt = 0; askPin('🔒 更改登入密碼', openApp); });
+  $('ap-form').addEventListener('submit', e => { e.preventDefault(); saveApp(); });
   $('cp-old').addEventListener('click', e => { if(e.target.closest('[data-drop]')) dropOld(); });
   $('cpin-form').addEventListener('submit', e => { e.preventDefault(); checkPin(); });
   $('ce-form').addEventListener('submit', e => { e.preventDefault(); saveEdit(); });
@@ -422,7 +452,7 @@ const screen = id => root.showScreen(id);
 function showLogin(msg){
   mount();
   const p = me && player(me);
-  $('cl-sub').textContent = p ? `${p.av} ${p.name}：請家長再輸入一次登入密碼` : '呢部機第一次用，請家長輸入登入密碼';
+  $('cl-sub').textContent = p ? `${p.av} ${p.name}：請家長再輸入一次雲端密碼` : '呢部機第一次用，請家長輸入雲端密碼';
   $('cl-skip').textContent = me ? '唔登入住，繼續玩（記錄留喺呢部機，登入後先上傳）' : '唔登入住，淨係喺呢部機玩';
   $('cl-err').textContent = msg || ''; $('cl-pw').value = '';
   screen('screen-cloud-login');
@@ -450,6 +480,44 @@ function drawPick(){
     + `<button type="button" class="player-btn player-add-btn" data-add="1"${busy ? ' disabled' : ''}><span class="player-btn-avatar plus">＋</span><span class="player-btn-name">新增玩家</span></button>`;
 }
 function ask(title, html, yes, no){ $('ca-title').textContent = title; $('ca-txt').innerHTML = html; $('ca-yes').textContent = yes; $('ca-no').textContent = no; show('modal-cloud-ask'); return new Promise(r => { askThen = r; }); }
+/* 揀完頭像：入 4 位登入密碼（版面、字眼同中文平台一樣） */
+let gateId = '';
+function gate(id){
+  const p = player(id); if(!p || busy) return;
+  gateId = id; $('cg-sub').textContent = `歡迎，${p.av} ${p.name}！請輸入密碼`; $('cg-in').value = ''; $('cg-err').textContent = '';
+  screen('screen-cloud-gate'); $('cg-in').focus();         // 要即刻 focus，iPad 先會彈個鍵盤出嚟
+}
+const atGate = id => gateId === id && $('screen-cloud-gate').classList.contains('active');
+async function passGate(){
+  const box = $('cg-in'), v = box.value.trim(), b = $('cg-go'), id = gateId; if(b.disabled) return;
+  if(v !== appPin() && /^\d{4}$/.test(v)){       // 可能第二部機啱啱改過：攞最新嗰個再對一次
+    b.disabled = true;
+    try{ await loadFam(); }catch(e){ if(e.kind === 'auth' && atGate(id)){ b.disabled = false; return showLogin(why(e)); } }
+    b.disabled = false; if(!atGate(id)) return;
+  }
+  if(v !== appPin()){
+    box.value = ''; box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    $('cg-err').textContent = '密碼錯誤，請再試'; box.focus(); return;
+  }
+  box.value = ''; box.blur(); drawPick(); $('cp-err').textContent = ''; screen('screen-cloud-pick'); choose(id);
+}
+function openApp(){
+  ['ap-new','ap-two'].forEach(i => { $(i).value = ''; }); $('ap-err').textContent = '';
+  show('modal-cloud-app'); setTimeout(() => $('ap-new').focus(), 80);
+}
+async function saveApp(){
+  const v = $('ap-new').value.trim(), b = $('ap-go'), bad = t => { $('ap-err').textContent = t; };
+  if(!/^\d{4}$/.test(v)) return bad('請輸入 4 位數字');
+  if(v !== $('ap-two').value.trim()) return bad('兩次輸入嘅密碼唔同');
+  if(b.disabled) return; b.disabled = true; bad('');
+  try{
+    await editFam(x => { if(x.app === v) return false; x.app = v; });
+    hide('modal-cloud-app');
+    if($('screen-cloud-gate').classList.contains('active')){ $('cg-err').textContent = ''; $('cg-sub').textContent = '登入密碼已更改，請輸入新密碼'; $('cg-in').value = ''; $('cg-in').focus(); }
+    else renderParent('登入密碼已更改，所有裝置一齊生效。');
+  }catch(e){ bad(why(e)); }
+  finally{ b.disabled = false; }
+}
 async function choose(id){
   const p = player(id); if(!p || busy) return;
   let guest = null; const o = oldRec();
@@ -552,13 +620,15 @@ function renderParent(msg){
       <div class="pl-act"><button type="button" class="eb-btn" data-edit="${p.id}">更改</button>${p.id === me ? '' : `<button type="button" class="eb-btn pl-del" data-del="${p.id}">刪除</button>`}</div></div>`;
   el.innerHTML = `
     <div class="act-section"><div class="pl-hd"><span>👥 玩家（${fam.players.length}）</span><button type="button" class="eb-btn green-eb" data-new="1">＋ 新增玩家</button></div>
-      ${fam.players.map(row).join('')}<p class="pl-note">想睇其他玩家嘅完整報告同錯題，返主頁撳「🔄 轉玩家」揀佢就得。</p></div>
+      ${fam.players.map(row).join('')}<div class="pl-btns pl-top"><button type="button" class="eb-btn" data-app="1">🔒 更改登入密碼</button></div>
+      <p class="pl-note">登入密碼係揀完頭像要入嘅 4 位數字，全家共用${fam.app ? '' : '，而家係預設嘅 1234'}。<br>想睇其他玩家嘅完整報告同錯題，返主頁撳「🔄 轉玩家」揀佢就得。</p></div>
     <div class="act-section pl-sec"><div class="pl-hd"><span>☁️ 雲端記錄</span><span class="pl-state">${LINE[state] || ''}</span></div>
-      <div class="pl-btns"><button type="button" class="eb-btn" data-sync="1">即刻同步</button><button type="button" class="eb-btn" data-bk="1">還原每日留底</button><button type="button" class="eb-btn" data-pw="1">更改登入密碼</button><button type="button" class="eb-btn" data-out="1">登出呢部機</button></div>
+      <div class="pl-btns"><button type="button" class="eb-btn" data-sync="1">即刻同步</button><button type="button" class="eb-btn" data-bk="1">還原每日留底</button><button type="button" class="eb-btn" data-pw="1">更改雲端密碼</button><button type="button" class="eb-btn" data-out="1">登出呢部機</button></div>
       <div id="pl-bk"></div><p class="pl-note" id="pl-msg">${esc(msg || '')}</p></div>`;
   el.onclick = e => {
     const b = e.target.closest('button'); if(!b) return; const d = b.dataset;
     if(d.new) openEdit(''); else if(d.edit) openEdit(d.edit); else if(d.del) delPlayer(d.del);
+    else if(d.app) openApp();
     else if(d.sync) syncNow(); else if(d.bk) listBackups(); else if(d.restore) restore(+d.restore);
     else if(d.pw){ ['cw-old','cw-new','cw-two'].forEach(i => { $(i).value = ''; }); $('cw-err').textContent = ''; show('modal-cloud-pw'); }
     else if(d.out) signOut();
@@ -589,7 +659,7 @@ async function savePw(){
   if(n.length < 6) return bad('新密碼最少要 6 個字');
   if(n !== $('cw-two').value.trim()) return bad('兩次輸入嘅新密碼唔同');
   if(b.disabled) return; b.disabled = true; bad('');
-  try{ await newPassword(o, n); hide('modal-cloud-pw'); renderParent('登入密碼已更改。'); }
+  try{ await newPassword(o, n); hide('modal-cloud-pw'); renderParent('雲端密碼已更改。'); }
   catch(e){ bad(e.kind === 'pw' ? '而家嘅密碼唔啱' : why(e)); }
   finally{ b.disabled = false; }
 }
@@ -612,7 +682,7 @@ async function restore(n){
   touched(); quickReload();
 }
 async function signOut(){
-  const a = await ask('登出呢部機', '記錄會留喺雲端，下次登入就見返。<br>呢部機之後要再入密碼先見到玩家。', '唔登出', '登出');
+  const a = await ask('登出呢部機', '記錄會留喺雲端，下次登入就見返。<br>呢部機之後要再入雲端密碼先見到玩家。', '唔登出', '登出');
   if(a !== 'no') return;
   say('上傳緊…');
   try{ await locked(() => E.sync()); }catch(e){}
