@@ -801,6 +801,7 @@ option { background: #0a2240; }
   line-height: 1.2;
   margin: 0 2px;
 }
+.frac-nb { white-space: nowrap; }   /* 帶分數連埋 % 唔拆行 */
 .frac .num {
   border-bottom: 1.5px solid currentColor;
   padding: 0 4px 1px;
