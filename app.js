@@ -2211,12 +2211,14 @@ let qs = {
 function init(){
   loadState();
   spawnLoadBubbles();
-  setTimeout(()=>{
+  const go = ()=>{
     showScreen('screen-dashboard');
     updateUI();
     checkStreak();
     _booted = true;
-  }, 2800);
+  };
+  const cloud = window.CLOUD;                           // 登入＋揀人（cloud-ui.js）；未設定就照舊直接入主頁
+  setTimeout(()=>{ cloud ? cloud.start(go) : go(); }, cloud && cloud.quick() ? 300 : 2800);
 }
 
 /* ════════════════════════════════════════════════
@@ -2260,7 +2262,7 @@ function logSession(name, icon, done, correct, startTs){
   _saveDailyLog(log);
 }
 function _flushAppTime(){
-  if(!_appOpenTs) return;
+  if(!_appOpenTs || !_booted) return;                   // 未入到主頁（開場、揀人）唔計
   const mins=Math.floor((Date.now()-_appOpenTs)/60000);
   if(mins<1){ return; }
   const log=getDailyLog(); const k=_todayKey();
@@ -2342,6 +2344,7 @@ function updateUI(){
     gtb.textContent = labels[gs.globalTimerMode||0];
     gtb.dataset.mode = gs.globalTimerMode||0;
   }
+  if(window.CLOUD) CLOUD.paint();                       // 頭像、名、轉玩家
 }
 
 /* ════════════════════════════════════════════════
@@ -2815,6 +2818,7 @@ function applySettings(){
   if(n) gs.name = n;
   gs.sfx = document.getElementById('sfx-check').checked;
   if(np) gs.pin = np;
+  if(np && window.CLOUD) CLOUD.pinChanged(np);          // 家長密碼全家共用
   saveState();
   closeModal('modal-settings');
   updateUI();
@@ -2851,6 +2855,11 @@ function switchPTab(tab){
   if(mkBtn)  mkBtn.classList.toggle('active', tab==='mistake');
   if(mkBody) mkBody.classList.toggle('hidden', tab!=='mistake');
   if(tab==='mistake' && window.MISTAKES) MISTAKES.renderParent();
+  // 玩家（cloud-ui.js）
+  const clBtn=document.getElementById('ptab-cloud-btn'), clBody=document.getElementById('parent-cloud-body');
+  if(clBtn)  clBtn.classList.toggle('active', tab==='cloud');
+  if(clBody) clBody.classList.toggle('hidden', tab!=='cloud');
+  if(tab==='cloud' && window.CLOUD) CLOUD.renderParent();
   if(tab==='report') renderParentReport();
   if(tab==='qbank')  renderCQB();
 }
@@ -3075,6 +3084,7 @@ function doResetData(){
   try{ if(window.SG && typeof SG.reset==='function') SG.reset(); if(window.GACHA && typeof GACHA.reset==='function') GACHA.reset(); }catch(e){}
   try{ localStorage.removeItem('hinson_daily_log'); }catch(e){}   // 每日練習記錄
   if(_appOpenTs) _appOpenTs = Date.now();
+  if(window.CLOUD) CLOUD.afterReset();                  // 家長密碼照舊跟全家
   checkStreak();                                        // 由第 1 日重新計（入面會順便儲存）
   closeModal('modal-confirm-clear');
   closeModal('modal-settings');
